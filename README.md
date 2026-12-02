@@ -15,8 +15,8 @@ engine, the isolation jails and the binary parsers are `std`-only Rust that buil
 files. No third-party packages, no crates, no package index, no network at scan time — it installs on
 an air-gapped box and runs from a pre-commit hook.
 
-**Shengcun is new.** It is still being built, it gets better every week, and nine fixes merged
-upstream in its first week of hunting is the floor, not the ceiling.
+**Shengcun is new.** It is still being built, it gets better every week, and ten fixes merged
+upstream in its first weeks of hunting is the floor, not the ceiling.
 
 ![Shengcun scanning a repository](docs/assets/shengcun-demo.gif)
 
@@ -31,6 +31,7 @@ are the first week's results.
 
 | Date | Project | Finding | Status |
 |---|---|---|---|
+| 2026-11-27 | [Heistergand/fanfields2](https://github.com/Heistergand/fanfields2/pull/148) | Notification bodies from issues and PRs spliced into a shell script | ✅ Merged |
 | 2026-11-22 | [JohnFawkes/Media-Servarr-Sync](https://github.com/JohnFawkes/Media-Servarr-Sync/pull/196) | Branch name expanded into a shell command before bash parses it | ✅ Merged |
 | 2026-11-20 | [calibrain/shelfmark](https://github.com/calibrain/shelfmark/pull/1718) | Untrusted book title reaches a shell invocation as syntax | ✅ Merged |
 | 2026-11-20 | [cyruzzo/AboveVTT](https://github.com/cyruzzo/AboveVTT/pull/4997) | Pull request title interpolated into a shell command | ✅ Merged |
@@ -41,7 +42,7 @@ are the first week's results.
 | 2026-11-16 | [sameerasw/my-internet](https://github.com/sameerasw/my-internet/pull/3513) | Shell injection in the Telegram notify workflow | ✅ Merged |
 | 2026-11-16 | [sameerasw/airsync-mac](https://github.com/sameerasw/airsync-mac/pull/308) | Shell injection in the Telegram notify workflow | ✅ Merged |
 
-A week of hunting looks like this: **60 reports opened, 9 merged, 39 waiting on review, 12 closed.**
+A week of hunting looks like this: **68 reports opened, 10 merged, 41 waiting on review, 17 closed.**
 The closed ones matter as much as the merged ones — a maintained rejection is a false positive we get
 to fix, and every accepted fix becomes a regression test in this engine.
 
