@@ -15,7 +15,7 @@ engine, the isolation jails and the binary parsers are `std`-only Rust that buil
 files. No third-party packages, no crates, no package index, no network at scan time — it installs on
 an air-gapped box and runs from a pre-commit hook.
 
-**Shengcun is new.** It is still being built, it gets better every week, and ten fixes merged
+**Shengcun is new.** It is still being built, it gets better every week, and eleven fixes merged
 upstream in its first weeks of hunting is the floor, not the ceiling.
 
 ![Shengcun scanning a repository](docs/assets/shengcun-demo.gif)
@@ -31,6 +31,7 @@ are the first week's results.
 
 | Date | Project | Finding | Status |
 |---|---|---|---|
+| 2026-12-02 | [signdict/website](https://github.com/signdict/website/pull/1785) | Unauthenticated Redis published on every host interface | ✅ Merged |
 | 2026-11-27 | [Heistergand/fanfields2](https://github.com/Heistergand/fanfields2/pull/148) | Notification bodies from issues and PRs spliced into a shell script | ✅ Merged |
 | 2026-11-22 | [JohnFawkes/Media-Servarr-Sync](https://github.com/JohnFawkes/Media-Servarr-Sync/pull/196) | Branch name expanded into a shell command before bash parses it | ✅ Merged |
 | 2026-11-20 | [calibrain/shelfmark](https://github.com/calibrain/shelfmark/pull/1718) | Untrusted book title reaches a shell invocation as syntax | ✅ Merged |
@@ -42,9 +43,29 @@ are the first week's results.
 | 2026-11-16 | [sameerasw/my-internet](https://github.com/sameerasw/my-internet/pull/3513) | Shell injection in the Telegram notify workflow | ✅ Merged |
 | 2026-11-16 | [sameerasw/airsync-mac](https://github.com/sameerasw/airsync-mac/pull/308) | Shell injection in the Telegram notify workflow | ✅ Merged |
 
-A week of hunting looks like this: **68 reports opened, 10 merged, 41 waiting on review, 17 closed.**
+Where the hunting stands today:
+
+| | Count |
+|---|---|
+| Fixes merged upstream | **11** |
+| Reports open, waiting on a maintainer | **56** |
+| Reports closed | **19** |
+| Reports opened in total | **86** |
+| Issues filed where a PR was not possible | **11** |
+
 The closed ones matter as much as the merged ones — a maintained rejection is a false positive we get
-to fix, and every accepted fix becomes a regression test in this engine.
+to fix, and every accepted fix becomes a regression test in this engine. Three of those closes were
+genuinely our mistake, which is why the ledger below tracks them rather than hiding them.
+
+**The quota is real, and it is written down.** Five reports a day is the baseline; each merge earns
+one extra report; a close that was our own fault costs one. That budget lives in a ledger that is
+committed with the tool, so a good week buys more shots and a sloppy one costs them:
+
+```console
+$ python3 scripts/pr_quota.py
+baseline 5 + 1 unused merge credit(s) = 6 pull requests today
+(merged 11, credits used 7, mistake penalties 3)
+```
 
 ## What makes it different
 
