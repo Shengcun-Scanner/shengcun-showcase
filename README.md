@@ -43,6 +43,21 @@ are the first week's results.
 | 2026-11-16 | [sameerasw/my-internet](https://github.com/sameerasw/my-internet/pull/3513) | Shell injection in the Telegram notify workflow | ✅ Merged |
 | 2026-11-16 | [sameerasw/airsync-mac](https://github.com/sameerasw/airsync-mac/pull/308) | Shell injection in the Telegram notify workflow | ✅ Merged |
 
+### Closed because we were wrong
+
+Not every close is a maintainer disagreeing. These are the ones where the mistake was ours, what it cost,
+and the guard that now stands in its way — a rejection we do not learn from is a rejection we will earn again.
+
+| Pull request | What we got wrong | What we changed |
+|---|---|---|
+| [braydenanderson2014/C-Arduino-Libraries#329](https://github.com/braydenanderson2014/C-Arduino-Libraries/pull/329) | Claimed a workflow could be reached by an attacker when that workflow is skipped in that repository — the value never reached the sink. | Reachability now has to be demonstrated from the trigger (`on:`, `if:`, `paths`) before a draft exists, and the "friction means skip" rule drops any argument that needs a caveat to survive. |
+| [PrestaShop/PrestaShop#43532](https://github.com/PrestaShop/PrestaShop/pull/43532) | Opened a public pull request on a project whose `SECURITY.md` asks for private disclosure, and targeted the wrong base branch. | `scripts/open_pr.py` refuses to publish against a repository whose security policy asks for private disclosure, and the base branch is read from the repository instead of assumed. |
+| [upx/upx#18977](https://github.com/upx/upx/pull/18977) | Master had already moved the value out of the shell and into `env`, so the branch was obsolete the moment it was pushed. | Master is re-read immediately before drafting, and a candidate is dropped when upstream already carries the fix — the same check that catches duplicates. |
+
+The pattern is the same in all three: the patch was fine, the *claim* was not verified against the live
+repository. That is why every pull request now goes through a fresh, neutral reviewer that reads the code
+rather than the story, and why a clean skip costs nothing while a doubtful pull request costs merge rate.
+
 Where the hunting stands today:
 
 | | Count |
@@ -66,6 +81,40 @@ $ python3 scripts/pr_quota.py
 baseline 5 + 1 unused merge credit(s) = 6 pull requests today
 (merged 11, credits used 7, mistake penalties 3)
 ```
+
+## The rules we hold ourselves to
+
+The scanner is a tool, but the hunting is us — and hunting without limits is just noise in other people's
+inboxes. These are hard rules, enforced in the code that files the work, not in a paragraph.
+
+**15 pull requests a day, no exceptions.** The daily allowance is a ramped baseline — five a day, **+1 every
+two weeks** — plus one credit for every pull request of ours that has been **merged**, plus whatever
+yesterday left **unused**. All of that is then capped at **15**, so a very good week buys more shots but
+never a flood. Anything not used carries into the next day instead of evaporating.
+
+```console
+$ python3 scripts/pr_quota.py
+baseline 5 + 1 unused merge credit(s) = 6 pull requests today (cap 15, carry 0), 55/100 open
+(merged 11, credits used 7, mistake penalties 3)
+```
+
+**100 open pull requests, maximum.** At the cap, filing stops — the only ways forward are a merge, a close
+or the 30-day sweep. An open pull request is a person's review queue, not a trophy.
+
+**30 days of silence closes it.** Any pull request of ours with no maintainer activity for 30 days is closed
+with a note that says exactly that, and that it can be reopened if the fix is still wanted:
+
+> Closing this one since it has not been interacted with for over 30 days — no pressure intended, and thank
+> you for the time it took to get this far. If you would still like the fix, just reopen it (or reply here
+> and we will), and if it is easier to take the change another way, that is completely fine. We are happy to
+> rebase it against whatever the tree looks like now.
+
+Bot comments, CI runs and our own updates do not count as activity. A pull request nobody has answered is
+not being reviewed, and pretending otherwise flatters the numbers and helps nobody.
+
+**The quota is a ceiling, not a target.** A merge earns a credit; a close that was our own mistake costs
+one. That ledger is committed with the tool, so the allowance is auditable and it is the same number the
+daily run reads.
 
 ## What makes it different
 
