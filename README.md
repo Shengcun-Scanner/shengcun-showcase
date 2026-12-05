@@ -15,7 +15,7 @@ engine, the isolation jails and the binary parsers are `std`-only Rust that buil
 files. No third-party packages, no crates, no package index, no network at scan time — it installs on
 an air-gapped box and runs from a pre-commit hook.
 
-**Shengcun is new.** It is still being built, it gets better every week, and eleven fixes merged
+**Shengcun is new.** It is still being built, it gets better every week, and twelve fixes merged
 upstream in its first weeks of hunting is the floor, not the ceiling.
 
 ![Shengcun scanning a repository](docs/assets/shengcun-demo.gif)
@@ -31,6 +31,7 @@ are the first week's results.
 
 | Date | Project | Finding | Status |
 |---|---|---|---|
+| 2026-12-05 | [AmrMohamed001/Baianat-task](https://github.com/AmrMohamed001/Baianat-task/pull/32) | Unauthenticated Redis published on every host interface | ✅ Merged |
 | 2026-12-02 | [signdict/website](https://github.com/signdict/website/pull/1785) | Unauthenticated Redis published on every host interface | ✅ Merged |
 | 2026-11-27 | [Heistergand/fanfields2](https://github.com/Heistergand/fanfields2/pull/148) | Notification bodies from issues and PRs spliced into a shell script | ✅ Merged |
 | 2026-11-22 | [JohnFawkes/Media-Servarr-Sync](https://github.com/JohnFawkes/Media-Servarr-Sync/pull/196) | Branch name expanded into a shell command before bash parses it | ✅ Merged |
@@ -62,10 +63,10 @@ Where the hunting stands today:
 
 | | Count |
 |---|---|
-| Fixes merged upstream | **11** |
-| Reports open, waiting on a maintainer | **56** |
-| Reports closed | **19** |
-| Reports opened in total | **86** |
+| Fixes merged upstream | **12** |
+| Reports open, waiting on a maintainer | **66** |
+| Reports closed | **32** |
+| Reports opened in total | **98** |
 | Issues filed where a PR was not possible | **11** |
 
 The closed ones matter as much as the merged ones — a maintained rejection is a false positive we get
@@ -79,7 +80,7 @@ committed with the tool, so a good week buys more shots and a sloppy one costs t
 ```console
 $ python3 scripts/pr_quota.py
 baseline 5 + 1 unused merge credit(s) = 6 pull requests today
-(merged 11, credits used 7, mistake penalties 3)
+(merged 12, credits used 8, mistake penalties 3, filed today 6)
 ```
 
 ## The rules we hold ourselves to
