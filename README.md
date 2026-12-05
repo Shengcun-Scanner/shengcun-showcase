@@ -20,6 +20,10 @@ upstream in its first weeks of hunting is the floor, not the ceiling.
 
 ![Shengcun scanning a repository](docs/assets/shengcun-demo.gif)
 
+**Every command, rule family and module is itemised in [capabilities.md](capabilities.md)** — 45
+languages, the static and dynamic scanners, the fix pipeline, the gate and the operational tooling, each
+with what it does and why it exists.
+
 ---
 
 ## Proven in the wild
@@ -138,6 +142,9 @@ report has not been edited since it was produced and that a baseline entry was g
 Tampered baselines are named, not averaged in.
 
 ## Coverage
+
+The list below is the shape of the coverage; the per-feature detail lives in
+[capabilities.md](capabilities.md).
 
 - **Application code** — Python, JavaScript/TypeScript, Go, Rust, Ruby, PHP, Java, Kotlin, C#, Swift,
   Scala and C/C++, read from a parsed syntax tree rather than regular expressions, with cross-file data
