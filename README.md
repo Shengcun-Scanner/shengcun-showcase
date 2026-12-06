@@ -15,7 +15,7 @@ engine, the isolation jails and the binary parsers are `std`-only Rust that buil
 files. No third-party packages, no crates, no package index, no network at scan time — it installs on
 an air-gapped box and runs from a pre-commit hook.
 
-**Shengcun is new.** It is still being built, it gets better every week, and twelve fixes merged
+**Shengcun is new.** It is still being built, it gets better every week, and thirteen fixes merged
 upstream in its first weeks of hunting is the floor, not the ceiling.
 
 ![Shengcun scanning a repository](docs/assets/shengcun-demo.gif)
@@ -35,6 +35,7 @@ are the first week's results.
 
 | Date | Project | Finding | Status |
 |---|---|---|---|
+| 2026-12-06 | [JuliaAI/MLJBase.jl](https://github.com/JuliaAI/MLJBase.jl/pull/1105) | Pull request branch name spliced into a Julia program inside a shell string | ✅ Merged |
 | 2026-12-05 | [AmrMohamed001/Baianat-task](https://github.com/AmrMohamed001/Baianat-task/pull/32) | Unauthenticated Redis published on every host interface | ✅ Merged |
 | 2026-12-02 | [signdict/website](https://github.com/signdict/website/pull/1785) | Unauthenticated Redis published on every host interface | ✅ Merged |
 | 2026-11-27 | [Heistergand/fanfields2](https://github.com/Heistergand/fanfields2/pull/148) | Notification bodies from issues and PRs spliced into a shell script | ✅ Merged |
