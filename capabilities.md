@@ -1,161 +1,125 @@
 # Capabilities
 
-What Shengcun does today, generated from the private repository: 45 languages,
-287 static rule ids, 95 secret patterns, 26 CLI subcommands, plus the dynamic
-module set on the research branches (`authz_matrix`, `race`, `inject/*`, `jwt_rules`,
-`xss_reflect`, `captcha`, `pentest/*`). Every item below names code that exists.
+What Shengcun does today, generated from the private repository: **192 per-language
+rules over 96 file suffixes**, 79 secret patterns with validators, **32 CLI
+subcommands**, one rust-graph fact pass behind every rule path, plus the dynamic
+module set (`authz_matrix`, `race`, `inject/*`, `jwt_rules`, `xss_reflect`,
+`captcha`, `pentest/*`, `discover`). Every item below names code that exists; the
+numbers are measured, not estimated.
+
+## Engine
+
+- [ ] **One parse, every rule: rust-graph CST facts**
+      100 of the 192 per-language rules are answered by the engine's decoded facts —
+      calls, assignments, the names inside both — and the regex table refuses those
+      ids, so no rule is parsed twice by two parsers that can disagree. The other 92
+      are constructs the grammar does not model (asm mnemonics, COBOL, `unsafe {`),
+      each classified with its reason in `data/text_rules.json`. The Python AST family
+      (`AST-001…012`), the taint family (`TAINT-001…004`), prompt-surface detection
+      and blast-radius all read the same pass. `docs/ENGINE-MIGRATION.md` is the map.
+
+- [ ] **Pinned engine, checked doctor, mechanical sync**
+      `shengcun/rust_graph.json` pins the engine's source commit and binary hash;
+      `scripts/sync_rust_graph.sh` builds, re-pins, runs the pin tests and pushes, and
+      the rust-graph checkout calls it from a post-commit hook. `shengcun doctor`
+      warns when the resolved binary is not the pinned build, so a stale build cannot
+      masquerade as the one under test.
+
+- [ ] **Equivalence as a shipped check, not a promise**
+      `scripts/compare_facts_langs.py` and `scripts/compare_ast_family.py` print, per
+      rule, what the old parser reported and the new one does not. `tests/` fails the
+      build if a rule vanishes, is classified twice, or is reachable from both paths;
+      the AST family is pinned to the old reader's `(rule, line)` set on a fixture.
 
 ## Static analysis
 
-- [ ] **287 rules over 45 languages, one declarative rule shape**
-      Each language module is a table of rules: id, matcher, severity, CWE,
-      remediation and a benign sample the suite asserts must not fire. C, C++,
-      C#, Ruby, PHP, Go, Rust, Swift, Kotlin, Scala, Solidity, COBOL, Zig and
-      thirty more all produce the same finding record, so triage, SARIF export
-      and reporting never care which grammar found the bug.
+- [ ] **192 rules over 96 suffixes, one declarative rule shape**
+      Each rule is data: id, matcher, severity, CWE, remediation and a benign sample
+      the suite asserts must not fire. C, C++, C#, Ruby, PHP, Go, Rust, Swift, Kotlin,
+      Scala, Solidity, COBOL, Zig, Fortran, Erlang, Elixir, Clojure, Haskell, Nim,
+      Pascal, Fortran, VB and the rest produce the same finding record, so triage,
+      SARIF export and reporting never care which grammar found the bug.
 
-- [ ] **AST and interprocedural taint, anchored at the sink**
-      Python and JavaScript get a real AST pass; cross-function taint follows
-      values through call graphs so a finding lands on the call that reaches the
-      network or the shell, not on the entry symbol that merely mentions a name.
-      Anything a rule cannot prove is graded a candidate, never a confirmed hit.
+- [ ] **Interprocedural taint anchored at the sink**
+      A finding lands on the call that reaches the network, the shell or the database,
+      not on the entry symbol that mentions a name. Anything the engine cannot prove
+      is graded a candidate, never a confirmed hit.
 
-- [ ] **Custom rules in YAML, loaded beside the built-in tables**
-      `feat/custom-rules-yaml` adds a rule file users own: match, message,
-      severity, CWE and remediation, merged into the same engine as the shipped
-      rules and covered by the same regression suite. A team can encode the one
-      pattern its own codebase keeps repeating without forking the scanner, and
-      a bad custom rule fails the same benign-sample test a built-in one does.
+- [ ] **Custom rules in YAML, linted for ReDoS before they run**
+      `rules` validates a rule file — structure, secret patterns, catastrophic
+      backtracking — and a bad custom rule fails the same benign-sample test a
+      built-in one does.
 
-- [ ] **95 secret patterns with validators that reject look-alikes**
-      Cloud keys, payment rails, CI tokens, SSH and PEM bodies, connection
-      strings and JWTs, each backed by a structural check: a PEM header without
-      a body is a constant, a database URL whose password repeats the user is a
-      template default, the jwt.io sample token is documentation, a generated
-      file's payload is still scanned even though its code shape is skipped.
+- [ ] **79 secret patterns with validators that reject look-alikes**
+      Cloud keys, payment rails, CI tokens, SSH and PEM bodies, connection strings and
+      JWTs, each backed by a structural check: a PEM header without a body is a
+      constant, a database URL whose password repeats the user is a template default,
+      the jwt.io sample is documentation, and `secrets --stdin` scans a blob that
+      never reached a disk.
 
 ## Decide
 
-- [ ] **Reachability: is the vulnerable dependency actually called?**
-      A CVSS 9.8 in an unused transitive package should not outrank a called
-      one. `reachability` resolves the import path from the project's own code
-      into the dependency and reports whether a vulnerable function is reached,
-      which is what `pr-bot` uses to comment only on what a pull request's diff
-      can actually execute.
-
-- [ ] **Policy as code, with suppressions that expire**
-      Accept, reject and downgrade are rules in a file that is linted, tested and
-      explained by `policy`, not comments in code. A suppression carries an
-      owner, a reason and an expiry, `suppressions` audits the ones whose reason
-      has passed, and the same policy grades a diff in CI and a scan on a laptop.
-
-- [ ] **Signed attestations with imported evidence**
-      `attest` signs the finding set a scan produced, so a build can prove which
-      tree yielded which results and nobody can swap the report afterwards.
-      Evidence is imported from what actually happened — a HAR capture, a
-      recorded request — so a finding travels with the response that proved it
-      rather than with a paragraph claiming one.
-
-- [ ] **Lifecycle tracking: new, carried, fixed, regressed**
-      `lifecycle` diffs each run against the last: what appeared, what survived,
-      what was fixed, what came back, and how long each took to close. That
-      history is the difference between "we scanned last night" and "we closed
-      41 and reopened three", and it is the number a customer asks for.
-
-- [ ] **Blast radius: what a committed secret can actually reach**
-      `blast-radius` follows a credential from the commit to the capability it
-      grants — the API it authenticates, the data it reads, the action it takes —
-      so rotation is prioritised by reach instead of by the pattern's name.
+- [ ] **Reachability, policy, attestations, lifecycle, blast radius**
+      `reachability` asks whether a vulnerable dependency is actually called;
+      `policy` + `suppressions` grade findings by a linted file with expiring
+      suppressions; `attest` signs the finding set; `lifecycle` reports new, carried,
+      fixed and regressed between runs; `blast-radius` follows a committed secret to
+      the capability it grants — now from facts plus the line the secret sits on,
+      with no second parser, and it prints its scope instead of overclaiming when the
+      engine is missing.
 
 ## Dynamic testing
 
-- [ ] **Two-identity authorisation matrix for IDOR and broken access control**
-      `authz_matrix` requests the same URLs as two sessions and anonymous, then
-      compares bodies rather than status codes, because a redirect to a login
-      page is not a 200. It exists because the highest-value bug class in a live
-      application is an object one account can read and the other should not.
-
-- [ ] **Race testing on state-changing endpoints with bounded concurrency**
-      `race` fires a small, controlled burst at one endpoint and compares the
-      resulting state, so double-spend, double-claim and coupon-reuse defects
-      surface as evidence rather than as a theory. Concurrency, count and delay
-      are parameters; the tool refuses to turn into a load test.
-
-- [ ] **Proof-based injection probes: SQLi, SSRF, SSTI, request smuggling**
-      `scanners/inject/*` sends the minimum payload that produces a differential
-      — a boolean pair, a DNS callback, a template evaluation, a smuggled prefix
-      — and reports only the probes whose response proves the behaviour. No
-      blind fuzzing and no "possible injection" claims.
-
-- [ ] **JWT and reflected-XSS rules for the two bugs static rules always miss**
-      `jwt_rules` checks algorithm confusion, `none`, weak keys and missing
-      verification on tokens it can see; `xss_reflect` confirms reflection by
-      finding the payload in an executable context, not by finding the string.
-      Both are the dynamic counterpart of the static rule tables.
-
-- [ ] **Captcha provider configuration for probes that hit a challenge wall**
-      `captcha` keeps provider, endpoint, key reference and timeout in one place
-      — 2captcha, capsolver or a custom vendor — and every dynamic check that
-      needs a token asks it. A committed config carries only the *name* of the
-      key's environment variable, never the key, so a CI job can inject a secret
-      without writing one to disk.
+- [ ] **Two-identity authorisation matrix, bounded race testing, proof-based
+      injection probes, JWT and reflected-XSS checks, captcha configuration**
+      `authz_matrix` compares bodies as two sessions and anonymous; `race` fires a
+      small controlled burst and diffs state; `inject/*` sends the minimum payload
+      that produces a differential and reports only the probes whose response proves
+      the behaviour; `jwt_rules` and `xss_reflect` confirm rather than suspect;
+      `captcha` keeps provider configuration with the key's variable *name*, never
+      the key.
 
 - [ ] **External attack surface and certificate-transparency discovery**
-      `easm` maps one authorised host as an outsider sees it: transport and
-      cookie posture, metadata paths, CORS reflection, stack-disclosing errors.
-      The `crtsh` work feeds it subdomains from certificate transparency logs,
-      so the surface map covers names DNS brute force would never guess.
-
-- [ ] **Adapter layer for the tools a real engagement already uses**
-      `pentest/*` wraps Frida, Impacket, Metasploit and MobSF behind one
-      interface, so an authorised engagement moves from discovery to the tool
-      the operator already trusts without leaving the report pipeline.
+      `easm` maps one authorised host as an outsider sees it; `crtsh` feeds it
+      subdomains from certificate transparency logs. `discover` enumerates subdomains
+      and takeover candidates for a domain you own, with no traffic to anyone else.
 
 ## Fix
 
 - [ ] **AI remediation with a budget and an independent oracle**
       `ai-fix` drafts a patch through an OpenAI-compatible, Anthropic or Gemini
       provider, caps spend per day and per fix in a local ledger, then judges the
-      result without trusting the model: the file must still parse, and the
-      diff is classified FIXED, PARTIAL, WORSE or NO_CHANGE.
+      result without trusting the model: the file must still parse, and the diff is
+      classified FIXED, PARTIAL, WORSE or NO_CHANGE. Its scan uses the same fact pass
+      as everything else, so it repairs what the scanner actually reports.
 
 - [ ] **Prompt-injection guard around every file sent to a model**
-      The code under repair is wrapped in nonce-delimited blocks and any
-      instruction found inside it is stripped, so a repository cannot talk the
-      model into "fixing" a file into something else. The guard is a tested
-      module, not a sentence in a prompt.
-
-- [ ] **Mechanical fixes with no model in the loop**
-      `fix` handles the changes that need no judgement — TLS verification on,
-      dependency pinned, deprecated call replaced with its bounded equivalent —
-      deterministically, so the diff is small and reviewable by the same gate as
-      everything else.
+      Code under repair is wrapped in nonce-delimited blocks and any instruction
+      inside it is stripped. Prompt *surfaces* in the codebase are detected too —
+      an interpolated value inside prompt text is `AGT-005`, graded by where the
+      value came from.
 
 ## Gate and operate
 
 - [ ] **Commit-condom pre-commit and pre-push checks, fail-closed**
-      `gate` and `hook` reject a secret, an oversized diff, a foreign identity or
-      a forbidden trailer locally, before the remote does, and `gate-fail-on-new`
-      makes a pipeline fail on a newly introduced finding while leaving existing
-      debt alone. Every rule exists because a remote refused a push once.
+      `gate` and `hook` reject a secret, an oversized diff, a foreign identity or a
+      forbidden trailer locally, before the remote does; `hook install --global` wires
+      it for every repository on the machine. `gate-fail-on-new` fails a pipeline on a
+      newly introduced finding and leaves existing debt alone.
 
-- [ ] **SARIF, SBOM and the OSV advisory path for CI**
-      `sarif` emits 2.1.0 for code scanning, `sbom` writes CycloneDX and queries
-      OSV per component, so a dependency finding arrives with its advisory,
-      fixed version and the path that pulled it in.
+- [ ] **SARIF, SBOM, OSV, compliance mapping and an MCP server**
+      `sarif` emits 2.1.0; `sbom` writes CycloneDX and queries OSV per component;
+      `scan --compliance soc2|pci|hipaa|cis` annotates controls; `scan --attack`
+      attaches MITRE ATT&CK Enterprise techniques; `mcp` serves read-only tools over
+      stdio so an agent can drive the scanner without shell access.
 
-- [ ] **Local dashboard and multi-client scanning**
-      `serve` renders the recorded findings — open, changed, recent rule
-      activity — on the machine, nothing leaving it; `scan-multi` treats each
-      subdirectory as its own client and writes that client's report, so an
-      agency runs one command instead of a loop of drifting scripts.
-
-- [ ] **Isolation tiers and hardware jail, reported honestly**
-      `isolation`, `jail`, `hwjail` report which confinement this host can
-      actually provide — kernel jail, KVM hardware jail, container capabilities
-      and host paths — instead of promising a sandbox the machine cannot run.
+- [ ] **Local dashboard, multi-client scanning, honest isolation tiers**
+      `serve` renders the recorded findings on the machine, nothing leaving it;
+      `scan-multi` treats each subdirectory as its own client; `isolation`, `jail`
+      and `hwjail` report which confinement this host can actually provide instead of
+      promising a sandbox it cannot run.
 
 - [ ] **Streaming redaction across logs, pipes and reports**
-      `redacting-filter` rewrites credentials before they reach a file, a log or
-      a chat message, using the same 95 provider patterns as the scanner, so
-      there is exactly one definition of "this is a credential" in the tool.
+      `redacting-filter` rewrites credentials before they reach a file, a log or a
+      chat message, using the same pattern set as the scanner — one definition of
+      "this is a credential" in the tool.
