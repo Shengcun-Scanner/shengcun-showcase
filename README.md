@@ -28,10 +28,11 @@ with what it does and why it exists.
 
 ## Proven in the wild
 
-Shengcun is a tool being built, not a service being sold. While we build it, we point it at public
-repositories several times a day on the side: to give back to the community, to train the engine on
-real code, and because fixing a bug in someone else's workflow is the best marketing there is. These
-are the first week's results.
+Shengcun is a tool being built, not a service being sold. While we build it, we point it at selected
+public repositories several times a day on the side: part engine testing on real code, part giving the
+fix back. These are the results from the 24 days it has been doing that (14 November – 7 December 2026):
+every finding below became a pull request to that project, merged means a maintainer took the fix, and
+the mistakes section is the reports that were wrong on our side, counted rather than hidden.
 
 | Date | Project | Finding | Status |
 |---|---|---|---|
