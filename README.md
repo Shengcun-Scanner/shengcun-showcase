@@ -32,7 +32,9 @@ Shengcun is a tool being built, not a service being sold. While we build it, we 
 public repositories several times a day on the side: part engine testing on real code, part giving the
 fix back. These are the results from the 24 days it has been doing that (14 November – 7 December 2026):
 every finding below became a pull request to that project, merged means a maintainer took the fix, and
-the mistakes section is the reports that were wrong on our side, counted rather than hidden.
+the mistakes section is the reports that were wrong on our side, counted rather than hidden. As of
+7 December 2026 that is 113 pull requests filed: 14 merged, 77 open, 19 closed after review, and 3
+that were our mistake.
 
 | Date | Project | Finding | Status |
 |---|---|---|---|
