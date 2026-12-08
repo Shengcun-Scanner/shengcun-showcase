@@ -1,23 +1,29 @@
 # Closed pull requests
 
 Every pull request opened by `Shengcun-Scanner` that is now closed, with the reason it
-closed. Generated 2026-12-08 18:53 UTC by `scripts/pr_closed_report.py`; the daily run
+closed. Generated 2026-12-08 19:02 UTC by `scripts/pr_closed_report.py`; the daily run
 regenerates it.
+
+A close is not one thing. A maintainer can decline the change, take it another way, or say
+nothing at all; a bot can sweep a stale branch; a project can require private disclosure; and
+some closes are our own fault, when the patch we pushed was malformed or duplicated a newer
+pull request of ours. Each row below carries the sentence that decided it, so the count can
+be checked against the thread instead of trusted.
 
 **47 closed** (17 merged, 30 closed without a merge)
 
 | category | count | what it means |
 |---|---|---|
-| `merged` | 17 | the change landed |
-| `no-response` | 7 | nobody ever replied |
-| `superseded` | 5 | already fixed elsewhere, or another PR carries it |
-| `our-duplicate` | 4 | we closed it as a duplicate of our own newer PR |
-| `our-tooling` | 4 | we closed it: the patch we pushed was malformed |
-| `accepted-upstream` | 3 | a maintainer took the change, possibly rewritten or in another PR |
-| `declined` | 2 | a maintainer said it is not needed, or the workflow will be removed |
-| `other` | 2 | a human closed it for a reason not covered above |
-| `policy` | 2 | the project requires private disclosure, not a public PR |
-| `legacy-code` | 1 | archived repo, or declined because the code is being retired |
+| `merged` | 17 | a maintainer merged our change into the project |
+| `no-response` | 7 | closed with no maintainer reply at all — abandoned, stale, or swept up in a bulk cleanup |
+| `superseded` | 5 | the tree already had the fix, or another contributor's pull request carried it |
+| `our-duplicate` | 4 | we closed it ourselves: a newer pull request of ours carried the same change |
+| `our-tooling` | 4 | we closed it ourselves: the patch we pushed was malformed or incomplete, so the mistake was ours |
+| `accepted-upstream` | 3 | a maintainer took the change, but not through our branch — rewritten, or applied in another pull request |
+| `declined` | 2 | a maintainer said the change is not wanted, or the workflow it touched is being removed |
+| `other` | 2 | a human closed it for a reason that fits none of the above; the deciding sentence is quoted in the row |
+| `policy` | 2 | the project requires private disclosure instead of a public pull request, or does not accept agent-authored contributions |
+| `legacy-code` | 1 | the repository is archived, or the maintainer is retiring the code the patch touched |
 
 ## Closed without a merge
 
