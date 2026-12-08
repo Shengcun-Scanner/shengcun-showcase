@@ -1,10 +1,16 @@
 # Capabilities
 
-What Shengcun does today, taken from the private repository: **192 per-language
-rules over 96 file suffixes** across **43 language readers**, **79 secret
-patterns** with structural validators, **48 CLI commands** (53 registered names,
-five of which are aliases of `pr-bot`), and one rust-graph fact pass behind every
-rule path. Every item names code that exists; the numbers are measured here.
+What Shengcun does today, taken from the private repository and measured on the
+tree that carries all 45 feature branches. **192 per-language rules over 96 file
+suffixes** across **43 language readers**, **96 secret patterns** with structural
+validators, **75 command names** (82 registrations, 26 of them the `live` phase
+machine), **125 scanner modules**, **7 Rust crates** and one rust-graph fact pass
+behind every rule path.
+
+Every number here is countable from the repository: `Rule("ID"` in
+`shengcun/scanners/langs/*.py`, `"SEC-` ids in `shengcun/scanners/secrets*.py`,
+`add_parser("` in the CLI and `live/cli.py`, module counts from
+`shengcun/scanners/`, crate directories under `rust/`.
 
 ## Engine
 
@@ -51,12 +57,13 @@ rule path. Every item names code that exists; the numbers are measured here.
   name. A path with a sanitizer stays LOW and visible rather than disappearing.
   Anything the engine cannot prove is graded a candidate, never a confirmed hit.
 
-- **79 secret patterns with validators that reject look-alikes**
+- **96 secret patterns with validators that reject look-alikes**
   Cloud keys, payment rails, CI tokens, SSH and PEM bodies, connection strings and
-  JWTs, each backed by a structural check: a PEM header without a body is a
-  constant, a database URL whose password repeats the user is a template default,
-  the jwt.io sample is documentation. `secrets --stdin --json --redact` scans a
-  blob from a pipe that never reached a disk.
+  JWTs (`secrets.py` plus `secrets_extra_cloud.py`, `secrets_extra_cicd.py`,
+  `secrets_extra_payai.py`), each backed by a structural check: a PEM header
+  without a body is a constant, a database URL whose password repeats the user is
+  a template default, the jwt.io sample is documentation. `secrets --stdin --json
+  --redact` scans a blob from a pipe that never reached a disk.
 
 - **IaC, CI/CD and supply chain from the same pass**
   Container and Compose (`IAC-*`), Kubernetes workloads (`K8S-*`) and RBAC
@@ -65,13 +72,13 @@ rule path. Every item names code that exists; the numbers are measured here.
   `sbom` writes CycloneDX and queries OSV; `scan --compliance soc2|pci|hipaa|cis`
   annotates the control each finding evidences.
 
-- **Model weights, pickle payloads, PE binaries and legacy source**
+- **Model weights, pickle payloads, PE and ELF binaries, legacy source**
   `scanners/pickle_inspector.py` disassembles a payload with `pickletools.genops`
   and never executes it; `scanners/model_weights.py` separates a weights file
-  from a `REDUCE` payload; `rust/shengcun_pe` parses DOS/NT headers, sections,
-  imports and entropy into `BINARY-*` findings; `scanners/legacy_source.py` reads
-  Delphi and VB6, where the credential and command-execution syntax parses as
-  neither C nor Python.
+  from a `REDUCE` payload; the `shengcun_pe` and `shengcun_elf` crates parse
+  DOS/NT headers, sections, imports, entropy and ELF segments into `BINARY-*`
+  findings; `scanners/legacy_source.py` reads Delphi and VB6, where the credential
+  and command-execution syntax parses as neither C nor Python.
 
 - **Web authentication and privilege surfaces**
   `scanners/web_auth.py` reports `WEB-COOKIE-MISSING-FLAGS`,
@@ -120,43 +127,66 @@ rule path. Every item names code that exists; the numbers are measured here.
 - **One comment per pull request, with a computed verdict**
   `pr-bot` turns a diff scan into a single comment, updated in place, with a
   verdict of `block`, `review` or `mergeable` computed from reachability plus
-  severity, and names the one command that fixes the gate.
+  severity, and names the one command that fixes the gate. `scripts/pr_fork.py`
+  opens the fork-side pull request the same way.
 
 ## Dynamic testing
 
-- **Live assessments behind a policy gate**
-  `live` runs the LIVE_ASSESSMENT_V1 phase machine: `init`, `status`, `complete`,
-  `skip`, `hypothesis`, `verify`, `report`, `tools`, `run-tool`, `history`,
-  `rank`, `params`, `js` and `kb`, with a `ScopePolicy`, a request budget and an
-  audit log. `live history` reads the Wayback CDX index and touches the target
-  not at all; `live rank` orders the URLs an assessment already found by the bug
-  class each one suggests.
+`live` runs the LIVE_ASSESSMENT_V1 phase machine with **26 subcommands** —
+`init`, `status`, `complete`, `skip`, `hypothesis`, `verify`, `report`, `tools`,
+`run-tool`, `history`, `rank`, `params`, `js`, `cors`, `graphql`, `spec`,
+`jsecrets`, `redirect`, `takeover`, `kb`, `index`, `search`, `add`, `list`,
+`topics` — under a `ScopePolicy`, a request budget and an audit log. Every
+networked probe takes `--confirm-owned` and stays on the target host unless told
+otherwise; the offline half touches the target not at all.
 
+- **Assessment record and history**
+  `live history` reads the Wayback CDX index for URLs an assessment would
+  otherwise never see, with per-host caps so one noisy host cannot fill the map;
+  `live index`, `search`, `add`, `list`, `topics` and `kb` are the local record
+  of what was found, searched offline.
+- **URL ranking as a worklist**
+  `live rank` orders a discovered surface into the handful of URLs worth testing
+  first. The class table is data (`shengcun/data/url_classes.json`), not code.
+- **Bounded path and parameter discovery**
+  `live params` mines which query parameters change the response under a hard
+  `--max-requests` stop; `live discover` walks a bounded path wordlist
+  (`data/api_paths.txt`) on an already-authorised host; `data/param_names.txt` is
+  the parameter vocabulary both use.
+- **API descriptions and embedded specs**
+  `live spec` fetches an API's own description (OpenAPI/Swagger, versioned
+  fallbacks included) under the assessment's rules and plans targets from what it
+  claims.
+- **GraphQL from both ends**
+  `live graphql` asks an endpoint what it can do and who may do it, with
+  introspection handled as its own answer; `live gqlops` recovers the operations a
+  single-page app's own bundles already send.
+- **CORS, open redirect, takeover and certificate truth**
+  `live cors`, `live redirect`, `live takeover` and `live certs` answer one
+  question each and require proof: a CNAME is suspicion, the provider's own error
+  page is proof; `data/takeover_fingerprints.json` is that catalogue.
+- **Source maps and JavaScript secrets**
+  `live sourcemap` fetches a `.map` a production front end still serves and
+  writes the recovered sources; `live jsecrets` grades secrets a bundle ships to
+  the browser for what they are, since a bundle is public by definition.
+- **Platform-specific surface**
+  `live occ` finds a SAP Commerce OCC API and the base site it hides behind.
 - **Endpoint and authorisation surface work**
   `endpoints` extracts hosts and `/api/...` paths from a page's JS bundles and
   probes their auth gate, staying on the target host unless
   `--include-cross-host` and sending no probe with `--no-probe`; `auth-diff`
   returns `enforced`, `identical`, `different`, `redirected`, `inconclusive` or
-  `unreachable` per URL; `params` mines which query parameters change the
-  response under a hard `--max-requests` stop; `verbs` sends the read-only
-  method set unless the verb is named and `--write` is set; `apispec` fetches an
-  OpenAPI document and plans targets from what it claims.
-
+  `unreachable` per URL; `verbs` sends the read-only method set unless the verb
+  is named and `--write` is set.
 - **Protocol and token checks**
   `jwt` audits a token offline (algorithm, header injections, claims, optional
   weak-secret crack) and sends it nowhere; `ws` handshakes a socket with a
-  foreign Origin and listens, sending a frame only with `--send`; `graphql`
-  sends twelve small, non-mutating probes and requires `--confirm-owned`; `oob
+  foreign Origin and listens, sending a frame only with `--send`; `oob
   serve|payload|check` mints a token per parameter and reads back what called it,
   so a blind SSRF/XXE/RCE callback is proof rather than a suspicion.
-
 - **Unauthenticated surface work**
   `cache-poison --fingerprint` lists the unkeyed inputs worth testing and sends
-  nothing unless `--url` and `--confirm-owned` are both given; `sourcemap <url>`
-  fetches a published bundle's map and writes the recovered sources to `-o`;
-  `discover <domain>` enumerates subdomains and takeover candidates for a domain
-  you own, with no traffic to anyone else, and refuses without `--confirm-owned`.
-
+  nothing unless `--url` and `--confirm-owned` are both given.
 - **External posture, ports, forms and marker probes**
   `easm <url>` maps one authorised host as an outsider sees it (exposed paths,
   CORS, TLS, headers, C2 seed match); `active-port <host> --authorized` probes
@@ -208,7 +238,9 @@ rule path. Every item names code that exists; the numbers are measured here.
   default and makes no external request; `watch` records findings into SQLite as
   files change; `scan-multi` treats each subdirectory as its own client with its
   own config, webhook and report; `isolation check`, `jail check` and
-  `hwjail check` report which confinement this host can actually provide.
+  `hwjail check` report which confinement this host can actually provide
+  (`shengcun_jail`, `shengcun_hwjail`, `shengcun_hwjail_mac`,
+  `shengcun_hwjail_win`).
 
 - **Streaming redaction, rule-reference generation and the C2 seed**
   `redacting-filter` rewrites credentials before they reach a file, a log or a
@@ -218,3 +250,15 @@ rule path. Every item names code that exists; the numbers are measured here.
   the checked-in site is stale. `update-c2` refreshes the bundled C2 seed from
   public feeds and leaves the previous list untouched when every feed is
   unreachable.
+
+## Where it came from
+
+The tree behind this document merges 45 feature branches into one line. The
+dynamic-testing section above is what those branches add: `live/spec.py`,
+`live/graphql.py`, `live/gqlops.py`, `live/history.py`, `live/sourcemap.py`,
+`live/cors.py`, `live/redirect.py`, `live/params.py`, `live/rank.py`,
+`live/jsecrets.py`, `live/takeover.py`, `live/certs.py`, `live/occ.py`,
+`live/discover.py`, their data tables (`api_paths.txt`, `param_names.txt`,
+`takeover_fingerprints.json`, `url_classes.json`) and `scripts/pr_fork.py`. No
+rule id, suffix or secret pattern was added by them: the growth is in what the
+tool can ask a live target, and in the record that proves it asked within scope.
