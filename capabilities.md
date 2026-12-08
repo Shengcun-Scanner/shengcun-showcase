@@ -4,7 +4,7 @@ What Shengcun does today, taken from the private repository and measured on the
 tree that carries all 45 feature branches. **192 per-language rules over 96 file
 suffixes** across **43 language readers**, **96 secret patterns** with structural
 validators, **75 command names** (82 registrations, 26 of them the `live` phase
-machine), **125 scanner modules**, **7 Rust crates** and one rust-graph fact pass
+machine), **125 scanner modules**, **8 Rust crates** and one rust-graph fact pass
 behind every rule path.
 
 Every number here is countable from the repository: `Rule("ID"` in
@@ -56,6 +56,22 @@ Every number here is countable from the repository: `Rule("ID"` in
   the database, `eval` or the filesystem, not on the entry symbol that mentions a
   name. A path with a sanitizer stays LOW and visible rather than disappearing.
   Anything the engine cannot prove is graded a candidate, never a confirmed hit.
+
+- **Post-quantum readiness, six rules**
+  `scanners/pqc.py` reports the cryptography that has an end date rather than a
+  bug: `PQC-KEX-001` for ECDH, X25519 and finite-field Diffie-Hellman,
+  `PQC-RSA-ENC-001` for RSA encryption and key wrapping, `PQC-SIG-001` for RSA,
+  ECDSA and Ed25519 signatures, `PQC-TLS-001` for a configuration that pins TLS
+  1.2 or older and so cannot negotiate a hybrid group, `PQC-DEPRECATED-001` for
+  draft names (Kyber, Dilithium, SPHINCS+, Falcon) that no longer interoperate,
+  and `PQC-KEY-001` as a LOW-value inventory of key material to rotate. Every
+  finding names its replacement (ML-KEM for key establishment, ML-DSA or SLH-DSA
+  for signatures), because "you are vulnerable" without "replace it with what" is
+  not actionable. It reads fifteen languages plus nginx, Compose and Terraform; it
+  does not report AES, ChaCha20 or SHA-2, whose answer is a longer key rather than
+  a migration; and it stays silent on a file that already carries ML-KEM, ML-DSA
+  or a hybrid group — that file is mid-migration, which is the destination, not a
+  finding.
 
 - **96 secret patterns with validators that reject look-alikes**
   Cloud keys, payment rails, CI tokens, SSH and PEM bodies, connection strings and
@@ -111,12 +127,25 @@ Every number here is countable from the repository: `Rule("ID"` in
 - **Reachability, attestations, lifecycle, blast radius and suppressions**
   `reachability` asks whether a vulnerable dependency is called and adds
   `reachability`/`adjusted_severity` without mutating the original severity;
-  `attest verify|baseline` signs the finding set with HMAC or Ed25519 and proves
-  a baseline edit; `lifecycle migrate|report` reports new, carried, fixed and
+  `attest verify|baseline` signs the finding set with HMAC, Ed25519 or ML-DSA-65
+  (FIPS 204, via the `shengcun_pqc` crate) and proves a baseline edit; `lifecycle migrate|report` reports new, carried, fixed and
   regressed findings with median and p90 MTTR; `blast-radius` follows a committed
   secret to the capability it grants and prints `file-local` scope when no graph
   is available; `suppressions` refuses a dated entry without a reason and makes a
   lapsed one fire again as `SUPPRESSION-EXPIRED`.
+
+- **Signatures and key establishment that outlive RSA**
+  `shengcun_pqc` is the eighth Rust crate: ML-DSA-65 (FIPS 204) signs a report
+  or a finding set, and ML-KEM-768 (FIPS 203) establishes a shared key, both from
+  RustCrypto's `ml-dsa` and `ml-kem` under Apache-2.0/MIT. A report attestation
+  carries the algorithm, the SHA-256 digest, the public key and the 3309-byte
+  signature in hex, so a verifier needs nothing but the file and the binary;
+  `pqc.seal` / `pqc.open_sealed` turn an ML-KEM secret into a keyed stream with
+  HMAC-SHA256 and refuse a single flipped byte. The secret on disk is the
+  32-byte (signing) or 64-byte (KEM) seed the standard derives its pair from, so
+  a backup is one short hex line, and the Python package still has no crypto
+  dependency of its own. Both crates carry the same warning their README does:
+  pure Rust, test-vector checked, not yet independently audited.
 
 - **Policy-as-code with enforced caps**
   `policy lint|test|explain` runs a bounded expression language over finding
@@ -262,3 +291,12 @@ dynamic-testing section above is what those branches add: `live/spec.py`,
 `takeover_fingerprints.json`, `url_classes.json`) and `scripts/pr_fork.py`. No
 rule id, suffix or secret pattern was added by them: the growth is in what the
 tool can ask a live target, and in the record that proves it asked within scope.
+
+The post-quantum work came after that merge and is not taken from another tool:
+`scanners/pqc.py` follows the taxonomy of `pqc-readiness-scanner`,
+`Bearer/pqc-rules` and `csnp/cryptoscan` (which algorithm, which NIST category,
+which replacement), while the deadlines it cites are NIST IR 8547 — deprecated
+after 2030, disallowed after 2035. The crate wraps RustCrypto's `ml-dsa` 0.1.2
+and `ml-kem` 0.3.4 rather than reimplementing either standard, and the only new
+code is the hex container, the seed-based key layout and the report attestation
+that carries a 3309-byte signature where an Ed25519 block used to hold 64 bytes.
