@@ -1,0 +1,77 @@
+# Closed pull requests
+
+Every pull request opened by `Shengcun-Scanner` that is now closed, with the reason it
+closed. Generated 2026-12-08 18:53 UTC by `scripts/pr_closed_report.py`; the daily run
+regenerates it.
+
+**47 closed** (17 merged, 30 closed without a merge)
+
+| category | count | what it means |
+|---|---|---|
+| `merged` | 17 | the change landed |
+| `no-response` | 7 | nobody ever replied |
+| `superseded` | 5 | already fixed elsewhere, or another PR carries it |
+| `our-duplicate` | 4 | we closed it as a duplicate of our own newer PR |
+| `our-tooling` | 4 | we closed it: the patch we pushed was malformed |
+| `accepted-upstream` | 3 | a maintainer took the change, possibly rewritten or in another PR |
+| `declined` | 2 | a maintainer said it is not needed, or the workflow will be removed |
+| `other` | 2 | a human closed it for a reason not covered above |
+| `policy` | 2 | the project requires private disclosure, not a public PR |
+| `legacy-code` | 1 | archived repo, or declined because the code is being retired |
+
+## Closed without a merge
+
+| repo | PR | category | evidence |
+|---|---|---|---|
+| ACCESS-NRI/access-esm1.6-configs | [#1136](https://github.com/ACCESS-NRI/access-esm1.6-configs/pull/1136) | `accepted-upstream` | maintainer said: 'changes are definitely needed' |
+| DougTrajano/pydantic-ai-skills | [#110](https://github.com/DougTrajano/pydantic-ai-skills/pull/110) | `accepted-upstream` | maintainer said: 'Thanks for the report and the fix' |
+| dengmeiluan/ticket-monitoring | [#17](https://github.com/dengmeiluan/ticket-monitoring/pull/17) | `accepted-upstream` | maintainer said: 'now in `main' |
+| NASAWaterInsight/NLDAS-3 | [#44](https://github.com/NASAWaterInsight/NLDAS-3/pull/44) | `declined` | maintainer said: 'no longer a necessary' |
+| braydenanderson2014/C-Arduino-Libraries | [#329](https://github.com/braydenanderson2014/C-Arduino-Libraries/pull/329) | `declined` | maintainer said: 'irrelevant' |
+| microsoft/Agents-for-net | [#1095](https://github.com/microsoft/Agents-for-net/pull/1095) | `legacy-code` | maintainer said: 'remnants of an earlier' |
+| 2026-F/Artbid | [#169](https://github.com/2026-F/Artbid/pull/169) | `no-response` | no comment at all |
+| Co-Fism/O-API | [#28](https://github.com/Co-Fism/O-API/pull/28) | `no-response` | no comment at all |
+| NWACus/web | [#1516](https://github.com/NWACus/web/pull/1516) | `no-response` | no comment at all |
+| PSITS-UCMAIN/psits-web-react | [#722](https://github.com/PSITS-UCMAIN/psits-web-react/pull/722) | `no-response` | no comment at all |
+| cds-snc/ai-answers | [#2088](https://github.com/cds-snc/ai-answers/pull/2088) | `no-response` | no comment at all |
+| makura-games/lust-station | [#707](https://github.com/makura-games/lust-station/pull/707) | `no-response` | no comment at all |
+| mapping-commons/rda-fair-mappings | [#144](https://github.com/mapping-commons/rda-fair-mappings/pull/144) | `no-response` | no comment at all |
+| makura-games/fish-station | [#690](https://github.com/makura-games/fish-station/pull/690) | `other` | we replied, no maintainer verdict |
+| upx/upx | [#18977](https://github.com/upx/upx/pull/18977) | `other` | last word from jreiser |
+| microsoft/Agents-for-net | [#1096](https://github.com/microsoft/Agents-for-net/pull/1096) | `our-duplicate` | our closing note: 'duplicate of #1095' |
+| oscript-library/gitsync | [#399](https://github.com/oscript-library/gitsync/pull/399) | `our-duplicate` | our closing note: 'Duplicate of #397' |
+| sportorg/pysport | [#582](https://github.com/sportorg/pysport/pull/582) | `our-duplicate` | our closing note: 'Superseded by #583' |
+| tuiparts/tuiparts | [#110](https://github.com/tuiparts/tuiparts/pull/110) | `our-duplicate` | our closing note: 'Duplicate of #107' |
+| bcgov/bcparis-service | [#384](https://github.com/bcgov/bcparis-service/pull/384) | `our-tooling` | our closing note: 'malformed' |
+| oscript-library/gitsync | [#398](https://github.com/oscript-library/gitsync/pull/398) | `our-tooling` | our closing note: 'malformed' |
+| r-shafi/open-movie-tracker | [#25](https://github.com/r-shafi/open-movie-tracker/pull/25) | `our-tooling` | our closing note: 'malformed' |
+| tuiparts/tuiparts | [#109](https://github.com/tuiparts/tuiparts/pull/109) | `our-tooling` | our closing note: 'malformed' |
+| PrestaShop/PrestaShop | [#43532](https://github.com/PrestaShop/PrestaShop/pull/43532) | `policy` | our closing note: 'security process' |
+| enesbakis/OpenCS2 | [#21](https://github.com/enesbakis/OpenCS2/pull/21) | `policy` | our closing note: 'SECURITY.md' |
+| clearml/clearml-web | [#195](https://github.com/clearml/clearml-web/pull/195) | `superseded` | our closing note: 'already carries' |
+| gitdmnt/udamanami | [#78](https://github.com/gitdmnt/udamanami/pull/78) | `superseded` | maintainer said: 'Fixed in #' |
+| po-ui/po-angular | [#3008](https://github.com/po-ui/po-angular/pull/3008) | `superseded` | our closing note: 'master already' |
+| syssi/esphome-zb-gw03 | [#87](https://github.com/syssi/esphome-zb-gw03/pull/87) | `superseded` | maintainer said: 'Superseded by' |
+| syssi/esphome-zb-gw03 | [#86](https://github.com/syssi/esphome-zb-gw03/pull/86) | `superseded` | maintainer said: 'Superseded by' |
+
+## Merged
+
+| repo | PR | category | evidence |
+|---|---|---|---|
+| AmrMohamed001/Baianat-task | [#32](https://github.com/AmrMohamed001/Baianat-task/pull/32) | `merged` | merged_at is set |
+| CloudWaddie/LMArenaBridge | [#187](https://github.com/CloudWaddie/LMArenaBridge/pull/187) | `merged` | merged_at is set |
+| Crequency/KitX | [#297](https://github.com/Crequency/KitX/pull/297) | `merged` | merged_at is set |
+| FinAegis/core-banking-prototype-laravel | [#1401](https://github.com/FinAegis/core-banking-prototype-laravel/pull/1401) | `merged` | merged_at is set |
+| Heistergand/fanfields2 | [#148](https://github.com/Heistergand/fanfields2/pull/148) | `merged` | merged_at is set |
+| JohnFawkes/Media-Servarr-Sync | [#196](https://github.com/JohnFawkes/Media-Servarr-Sync/pull/196) | `merged` | merged_at is set |
+| JuliaAI/MLJBase.jl | [#1105](https://github.com/JuliaAI/MLJBase.jl/pull/1105) | `merged` | merged_at is set |
+| calibrain/shelfmark | [#1718](https://github.com/calibrain/shelfmark/pull/1718) | `merged` | merged_at is set |
+| com-lihaoyi/mill | [#7956](https://github.com/com-lihaoyi/mill/pull/7956) | `merged` | merged_at is set |
+| cyruzzo/AboveVTT | [#4997](https://github.com/cyruzzo/AboveVTT/pull/4997) | `merged` | merged_at is set |
+| jpolvora/agentic-code-reviewers | [#29](https://github.com/jpolvora/agentic-code-reviewers/pull/29) | `merged` | merged_at is set |
+| koobiq/design-tokens | [#202](https://github.com/koobiq/design-tokens/pull/202) | `merged` | merged_at is set |
+| nixel2007/entity | [#168](https://github.com/nixel2007/entity/pull/168) | `merged` | merged_at is set |
+| nrslib/takt | [#2059](https://github.com/nrslib/takt/pull/2059) | `merged` | merged_at is set |
+| sameerasw/airsync-mac | [#308](https://github.com/sameerasw/airsync-mac/pull/308) | `merged` | merged_at is set |
+| sameerasw/my-internet | [#3513](https://github.com/sameerasw/my-internet/pull/3513) | `merged` | merged_at is set |
+| signdict/website | [#1785](https://github.com/signdict/website/pull/1785) | `merged` | merged_at is set |

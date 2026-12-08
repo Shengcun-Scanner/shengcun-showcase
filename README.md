@@ -15,7 +15,7 @@ engine, the isolation jails and the binary parsers are `std`-only Rust that buil
 files. No third-party packages, no crates, no package index, no network at scan time — it installs on
 an air-gapped box and runs from a pre-commit hook.
 
-**Shengcun is new.** It is still being built, it gets better every week, and fourteen fixes merged
+**Shengcun is new.** It is still being built, it gets better every week, and seventeen fixes merged
 upstream in its first weeks of hunting is the floor, not the ceiling.
 
 ![Shengcun scanning a repository](docs/assets/shengcun-demo.gif)
@@ -30,11 +30,13 @@ with what it does and why it exists.
 
 Shengcun is a tool being built, not a service being sold. While we build it, we point it at selected
 public repositories several times a day on the side: part engine testing on real code, part giving the
-fix back. These are the results from the 24 days it has been doing that (14 November – 7 December 2026):
-every finding below became a pull request to that project, merged means a maintainer took the fix, and
-the mistakes section is the reports that were wrong on our side, counted rather than hidden. As of
-7 December 2026 that is 113 pull requests filed: 14 merged, 77 open, 19 closed after review, and 3
-that were our mistake.
+fix back. These are the results since 14 November 2026: every finding below became a pull request to
+that project, merged means a maintainer took the fix, and the closes are counted by reason rather than
+hidden. As of 8 December 2026 that is 128 pull requests filed: 17 merged, 81 open, and 47 closed — of
+which 7 were never answered, 5 were superseded, 4 were our own duplicate, 4 were our own broken patch,
+3 were taken upstream without our branch, 2 were declined, 2 needed the project's private security
+channel, 2 ended without a verdict, and 1 was legacy code. The full table, with the sentence that
+decided each close, is in [docs/closed-prs.md](docs/closed-prs.md).
 
 | Date | Project | Finding | Status |
 |---|---|---|---|
@@ -72,24 +74,27 @@ Where the hunting stands today:
 
 | | Count |
 |---|---|
-| Fixes merged upstream | **12** |
-| Reports open, waiting on a maintainer | **66** |
-| Reports closed | **32** |
-| Reports opened in total | **98** |
+| Fixes merged upstream | **17** |
+| Reports open, waiting on a maintainer | **81** |
+| Reports closed | **47** |
+| Reports opened in total | **128** |
 | Issues filed where a PR was not possible | **11** |
 
-The closed ones matter as much as the merged ones — a maintained rejection is a false positive we get
-to fix, and every accepted fix becomes a regression test in this engine. Three of those closes were
-genuinely our mistake, which is why the ledger below tracks them rather than hiding them.
+The closed ones matter as much as the merged ones, and they are not all the same thing: a close can be
+a maintainer declining, a bot closing a stale branch, a project that requires private disclosure, a
+duplicate of a newer pull request, or a patch of ours that was simply malformed. Each is counted in
+its own bucket in [docs/closed-prs.md](docs/closed-prs.md), regenerated from GitHub by the daily run,
+so nothing is quietly dropped.
 
 **The quota is real, and it is written down.** Five reports a day is the baseline; each merge earns
-one extra report; a close that was our own fault costs one. That budget lives in a ledger that is
-committed with the tool, so a good week buys more shots and a sloppy one costs them:
+one extra report; a close that was our own fault costs one. Fifteen is the hard ceiling, not the
+quota. That budget lives in a ledger that is committed with the tool, so a good week buys more shots
+and a sloppy one costs them:
 
 ```console
 $ python3 scripts/pr_quota.py
-baseline 5 + 1 unused merge credit(s) = 6 pull requests today
-(merged 12, credits used 8, mistake penalties 3, filed today 6)
+baseline 5 + 1 unused merge credit(s) = 6 pull requests today (hard cap 15), 81/100 open
+(merged 17, credits used 9, mistake penalties 7)
 ```
 
 ## The rules we hold ourselves to
