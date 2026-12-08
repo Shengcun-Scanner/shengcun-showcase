@@ -29,62 +29,31 @@ with what it does and why it exists.
 ## Proven in the wild
 
 Shengcun is a tool being built, not a service being sold. While we build it, we point it at selected
-public repositories several times a day on the side: part engine testing on real code, part giving the
-fix back. These are the results since 14 November 2026: every finding below became a pull request to
-that project, merged means a maintainer took the fix, and the closes are counted by reason rather than
-hidden. As of 8 December 2026 that is 128 pull requests filed: 17 merged, 81 open, and 47 closed — of
-which 7 were never answered, 5 were superseded, 4 were our own duplicate, 4 were our own broken patch,
-3 were taken upstream without our branch, 2 were declined, 2 needed the project's private security
-channel, 2 ended without a verdict, and 1 was legacy code. The full table, with the sentence that
-decided each close, is in [docs/closed-prs.md](docs/closed-prs.md).
-
-| Date | Project | Finding | Status |
-|---|---|---|---|
-| 2026-12-07 | [koobiq/design-tokens](https://github.com/koobiq/design-tokens/pull/202) | Pull request title expanded inside the commitlint step | ✅ Merged |
-| 2026-12-06 | [JuliaAI/MLJBase.jl](https://github.com/JuliaAI/MLJBase.jl/pull/1105) | Pull request branch name spliced into a Julia program inside a shell string | ✅ Merged |
-| 2026-12-05 | [AmrMohamed001/Baianat-task](https://github.com/AmrMohamed001/Baianat-task/pull/32) | Unauthenticated Redis published on every host interface | ✅ Merged |
-| 2026-12-02 | [signdict/website](https://github.com/signdict/website/pull/1785) | Unauthenticated Redis published on every host interface | ✅ Merged |
-| 2026-11-27 | [Heistergand/fanfields2](https://github.com/Heistergand/fanfields2/pull/148) | Notification bodies from issues and PRs spliced into a shell script | ✅ Merged |
-| 2026-11-22 | [JohnFawkes/Media-Servarr-Sync](https://github.com/JohnFawkes/Media-Servarr-Sync/pull/196) | Branch name expanded into a shell command before bash parses it | ✅ Merged |
-| 2026-11-20 | [calibrain/shelfmark](https://github.com/calibrain/shelfmark/pull/1718) | Untrusted book title reaches a shell invocation as syntax | ✅ Merged |
-| 2026-11-20 | [cyruzzo/AboveVTT](https://github.com/cyruzzo/AboveVTT/pull/4997) | Pull request title interpolated into a shell command | ✅ Merged |
-| 2026-11-20 | [CloudWaddie/LMArenaBridge](https://github.com/CloudWaddie/LMArenaBridge/pull/187) | Attacker-controlled cleanup targets in a CI step | ✅ Merged |
-| 2026-11-19 | [com-lihaoyi/mill](https://github.com/com-lihaoyi/mill/pull/7956) | Draft status payload built by string concatenation instead of `jq` | ✅ Merged |
-| 2026-11-18 | [Crequency/KitX](https://github.com/Crequency/KitX/pull/297) | PR title formatter executes its input | ✅ Merged |
-| 2026-11-17 | [nrslib/takt](https://github.com/nrslib/takt/pull/2059) | Shell injection in the auto-tag workflow | ✅ Merged |
-| 2026-11-16 | [sameerasw/my-internet](https://github.com/sameerasw/my-internet/pull/3513) | Shell injection in the Telegram notify workflow | ✅ Merged |
-| 2026-11-16 | [sameerasw/airsync-mac](https://github.com/sameerasw/airsync-mac/pull/308) | Shell injection in the Telegram notify workflow | ✅ Merged |
-
-### Closed because we were wrong
-
-Not every close is a maintainer disagreeing. These are the ones where the mistake was ours, what it cost,
-and the guard that now stands in its way — a rejection we do not learn from is a rejection we will earn again.
-
-| Pull request | What we got wrong | What we changed |
-|---|---|---|
-| [braydenanderson2014/C-Arduino-Libraries#329](https://github.com/braydenanderson2014/C-Arduino-Libraries/pull/329) | Claimed a workflow could be reached by an attacker when that workflow is skipped in that repository — the value never reached the sink. | Reachability now has to be demonstrated from the trigger (`on:`, `if:`, `paths`) before a draft exists, and the "friction means skip" rule drops any argument that needs a caveat to survive. |
-| [PrestaShop/PrestaShop#43532](https://github.com/PrestaShop/PrestaShop/pull/43532) | Opened a public pull request on a project whose `SECURITY.md` asks for private disclosure, and targeted the wrong base branch. | `scripts/open_pr.py` refuses to publish against a repository whose security policy asks for private disclosure, and the base branch is read from the repository instead of assumed. |
-| [upx/upx#18977](https://github.com/upx/upx/pull/18977) | Master had already moved the value out of the shell and into `env`, so the branch was obsolete the moment it was pushed. | Master is re-read immediately before drafting, and a candidate is dropped when upstream already carries the fix — the same check that catches duplicates. |
-
-The pattern is the same in all three: the patch was fine, the *claim* was not verified against the live
-repository. That is why every pull request now goes through a fresh, neutral reviewer that reads the code
-rather than the story, and why a clean skip costs nothing while a doubtful pull request costs merge rate.
-
-Where the hunting stands today:
+public repositories several times a day: part engine testing on real code, part giving the fix back.
+Everything below is generated from GitHub by the daily run, not typed in.
 
 | | Count |
 |---|---|
-| Fixes merged upstream | **17** |
-| Reports open, waiting on a maintainer | **81** |
-| Reports closed | **47** |
-| Reports opened in total | **128** |
-| Issues filed where a PR was not possible | **11** |
+| Merged upstream | **17** |
+| Closed without a merge | **30** |
+| Open, awaiting a maintainer | **81** |
+| Pull requests opened in total | **128** |
 
-The closed ones matter as much as the merged ones, and they are not all the same thing: a close can be
-a maintainer declining, a bot closing a stale branch, a project that requires private disclosure, a
-duplicate of a newer pull request, or a patch of ours that was simply malformed. Each is counted in
-its own bucket in [docs/closed-prs.md](docs/closed-prs.md), regenerated from GitHub by the daily run,
-so nothing is quietly dropped.
+Closed without a merge, by reason:
+
+| Reason | Count |
+|---|---|
+| No maintainer reply | 7 |
+| Already fixed upstream | 5 |
+| Closed by us: duplicate or bad patch | 8 |
+| Taken upstream another way | 3 |
+| Declined by a maintainer | 2 |
+| Needs private disclosure | 2 |
+| Other or retired code | 3 |
+
+Every pull request ever opened — its base category, its subcategory, its title, and what happened to it —
+is in [the pull request ledger](docs/pr-ledger.md). The sentence that decided each close is quoted in
+[docs/closed-prs.md](docs/closed-prs.md).
 
 **The quota is real, and it is written down.** Five reports a day is the baseline; each merge earns
 one extra report; a close that was our own fault costs one. Fifteen is the hard ceiling, not the
