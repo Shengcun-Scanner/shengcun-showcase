@@ -8,14 +8,15 @@ Schema: **base category** (merged / closed without a merge / open) → **subcate
 pull requests in it share) → **each pull request**, with its base and subcategory, its title, and
 a short note on what happened and what it changed in the engine.
 
-**Lifetime: 128 pull requests** — 17 merged, 30 closed without a merge, 81 open.
+**Lifetime: 130 pull requests** — 18 merged, 30 closed without a merge, 82 open.
 
-## Merged — 17
+## Merged — 18
 
-### merged upstream — 17
+### merged upstream — 18
 
 _a maintainer merged the patch, so the finding and the fix both held_
 
+- **andrechristikan/ack-nestjs-boilerplate [#701](https://github.com/andrechristikan/ack-nestjs-boilerplate/pull/701)** — `merged` / `merged upstream` — *fix(compose): reach the datastores by service name instead of binding ports to loopback.* The root `docker-compose.yml` published Redis on `6379:6379` with no `requirepass`, so anything that could route to the host had the whole keyspace plus `CONFIG SET`/`EVAL`. Merged after a review that asked for IPv6 loopback as well: the lesson was that a repository can carry a second compose file for deployment (`ci/docker-compose.yml`, already bound to `127.0.0.1`) and the rule has to read every compose file in the tree, not the root one.
 - **nixel2007/entity [#168](https://github.com/nixel2007/entity/pull/168)** — `merged` / `merged upstream` — *ci: pass the pull request refs through the environment.* Pull request refs were spliced into a shell step; the patch reads them from the environment instead. Merged, so the injection class is now a regression case in the engine.
 - **jpolvora/agentic-code-reviewers [#29](https://github.com/jpolvora/agentic-code-reviewers/pull/29)** — `merged` / `merged upstream` — *security: fix(ci,git): keep the branch name out of shell text.* The branch name reached git through shell text; the patch passes it as data. Merged by the maintainer, which confirmed both the sink and the fix.
 - **FinAegis/core-banking-prototype-laravel [#1401](https://github.com/FinAegis/core-banking-prototype-laravel/pull/1401)** — `merged` / `merged upstream` — *fix(compose): publish MySQL and Redis on loopback only.* Dev MySQL and Redis were published on every interface; the patch binds them to loopback. Merged, and it became the template for the compose exposure rule.
@@ -101,12 +102,14 @@ _closed for a reason outside the buckets above, or because the code is being ret
 - **upx/upx [#18977](https://github.com/upx/upx/pull/18977)** — `closed without a merge` / `other or retired code` — *security: ci: print the pull request context from the environment.* Master had already moved the value into env, so the branch was obsolete the moment it was pushed. The maintainer's last word said as much.
 - **microsoft/Agents-for-net [#1095](https://github.com/microsoft/Agents-for-net/pull/1095)** — `closed without a merge` / `other or retired code` — *security: ci: pass the branch name to the pipeline trigger as data.* The maintainer said it was remnants of an earlier change, so the code is legacy. The sink was real but the path is going away.
 
-## Open — 81
+## Open — 82
 
-### awaiting review: shell injection in CI — 55
+### awaiting review: shell injection in CI — 57
 
 _the value is interpolated into a workflow `run:` block; the patch passes it through `env` instead_
 
+- **kunjgit/GameZone [#5273](https://github.com/kunjgit/GameZone/pull/5273)** — `open` / `awaiting review: shell injection in CI` — *read the issue body from the environment, not the script.* `greet.yml` greps the issue body out of a heredoc inside a `run:` block, so any issue author controls the shell text. Open; it is the heredoc shape of the same class.
+- **allenai/dolma [#320](https://github.com/allenai/dolma/pull/320)** — `open` / `awaiting review: shell injection in CI` — *security: read the pull request head ref from the environment, not the script.* `CI.yml` interpolates the pull request head repository and ref straight into a shell block. Open on a research repository, and the nested `head.repo.full_name` path is a variant the rule did not originally match.
 - **swxsoc/swxsoc_reach [#70](https://github.com/swxsoc/swxsoc_reach/pull/70)** — `open` / `awaiting review: shell injection in CI` — *ci: read the pull request repository and ref from env.* The repository and ref values were spliced into a shell step. The patch reads both from env, and the case widened the workflow rule to multi-value interpolations.
 - **TykTechnologies/tyk [#9058](https://github.com/TykTechnologies/tyk/pull/9058)** — `open` / `awaiting review: shell injection in CI` — *ci: pass the pull request refs through the environment.* A large Go project splicing pull request refs into a run block. Open and awaiting review; the sink is the same one the merged entity#168 case proved real.
 - **bcgov/bcparis-service [#385](https://github.com/bcgov/bcparis-service/pull/385)** — `open` / `awaiting review: shell injection in CI` — *ci: write the git branch from the environment.* The retry after the malformed #384: same sink, this time with a diff that applies. It is the case that made the fork build check mandatory.
@@ -163,7 +166,7 @@ _the value is interpolated into a workflow `run:` block; the patch passes it thr
 - **intrinio/intrinio-realtime-python-sdk [#47](https://github.com/intrinio/intrinio-realtime-python-sdk/pull/47)** — `open` / `awaiting review: shell injection in CI` — *security: shell injection in the Slack message step.* A Slack message step executing its input. Open; the Python sibling of #36, and the pair shows the same sink in two SDKs.
 - **superlinear-ai/substrate [#344](https://github.com/superlinear-ai/substrate/pull/344)** — `open` / `awaiting review: shell injection in CI` — *security: shell injection in the PR title check workflow.* The title check executed the pull request title. Open; the title-check variant is the single most common shape in this whole ledger.
 
-### awaiting review: development services exposed — 22
+### awaiting review: development services exposed — 21
 
 _a datastore or broker is published on every interface, usually with no authentication_
 
@@ -187,7 +190,6 @@ _a datastore or broker is published on every interface, usually with no authenti
 - **quang0204/NextGen [#25](https://github.com/quang0204/NextGen/pull/25)** — `open` / `awaiting review: development services exposed` — *fix(compose): bind redis to loopback.* Redis published on every interface. Open, and the patch matches the pattern the merged Baianat-task case established.
 - **softwarekleberson/E-commerce [#26](https://github.com/softwarekleberson/E-commerce/pull/26)** — `open` / `awaiting review: development services exposed` — *fix(compose): bind datastore to loopback.* A datastore exposed in an e-commerce project. Open; the diff is one line and the reasoning is in the commit message.
 - **UtkarshDutta004/askmydocs [#8](https://github.com/UtkarshDutta004/askmydocs/pull/8)** — `open` / `awaiting review: development services exposed` — *fix(compose): bind redis to loopback.* Redis exposed in a document Q&A project. Open; the repository is a portfolio piece, so the fix also improves what a reviewer sees.
-- **andrechristikan/ack-nestjs-boilerplate [#701](https://github.com/andrechristikan/ack-nestjs-boilerplate/pull/701)** — `open` / `awaiting review: development services exposed` — *fix(compose): reach the datastores by service name instead of binding ports to loopback.* A boilerplate that thousands of projects fork, exposing its datastores. Open; the patch removes the published ports entirely, which is the better fix for a template.
 - **marcj/deepkit [#782](https://github.com/marcj/deepkit/pull/782)** — `open` / `awaiting review: development services exposed` — *security: dev databases are published on every interface without credentials.* A framework publishing several dev databases with no credentials at all. Open; the framework case matters because every user inherits the compose file.
 
 ### awaiting review: application-level — 4

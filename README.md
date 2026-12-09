@@ -15,7 +15,7 @@ engine, the isolation jails and the binary parsers are `std`-only Rust that buil
 files. No third-party packages, no crates, no package index, no network at scan time — it installs on
 an air-gapped box and runs from a pre-commit hook.
 
-**Shengcun is new.** It is still being built, it gets better every week, and seventeen fixes merged
+**Shengcun is new.** It is still being built, it gets better every week, and eighteen fixes merged
 upstream in its first weeks of hunting is the floor, not the ceiling.
 
 ![Shengcun scanning a repository](docs/assets/shengcun-demo.gif)
@@ -34,10 +34,10 @@ Everything below is generated from GitHub by the daily run, not typed in.
 
 | | Count |
 |---|---|
-| Merged upstream | **17** |
+| Merged upstream | **18** |
 | Closed without a merge | **30** |
-| Open, awaiting a maintainer | **81** |
-| Pull requests opened in total | **128** |
+| Open, awaiting a maintainer | **82** |
+| Pull requests opened in total | **130** |
 
 Closed without a merge, by reason:
 
@@ -62,8 +62,8 @@ and a sloppy one costs them:
 
 ```console
 $ python3 scripts/pr_quota.py
-baseline 5 + 1 unused merge credit(s) = 6 pull requests today (hard cap 15), 81/100 open
-(merged 17, credits used 9, mistake penalties 7)
+baseline 5 + 2 unused merge credit(s) = 7 pull requests today (cap 15, carry 0), 82/100 open
+(merged 18, credits used 9, mistake penalties 7)
 ```
 
 ## The rules we hold ourselves to
