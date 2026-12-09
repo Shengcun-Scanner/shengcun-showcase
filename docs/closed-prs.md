@@ -10,11 +10,11 @@ some closes are our own fault, when the patch we pushed was malformed or duplica
 pull request of ours. Each row below carries the sentence that decided it, so the count can
 be checked against the thread instead of trusted.
 
-**47 closed** (17 merged, 30 closed without a merge)
+**48 closed** (18 merged, 30 closed without a merge)
 
 | category | count | what it means |
 |---|---|---|
-| `merged` | 17 | a maintainer merged our change into the project |
+| `merged` | 18 | a maintainer merged our change into the project |
 | `no-response` | 7 | closed with no maintainer reply at all — abandoned, stale, or swept up in a bulk cleanup |
 | `superseded` | 5 | the tree already had the fix, or another contributor's pull request carried it |
 | `our-duplicate` | 4 | we closed it ourselves: a newer pull request of ours carried the same change |
@@ -22,6 +22,7 @@ be checked against the thread instead of trusted.
 | `accepted-upstream` | 3 | a maintainer took the change, but not through our branch — rewritten, or applied in another pull request |
 | `declined` | 2 | a maintainer said the change is not wanted, or the workflow it touched is being removed |
 | `other` | 2 | a human closed it for a reason that fits none of the above; the deciding sentence is quoted in the row |
+| `legacy-code` | 1 | the maintainer said the code is remnants of an earlier change and is being removed |
 | `policy` | 2 | the project requires private disclosure instead of a public pull request, or does not accept agent-authored contributions |
 | `legacy-code` | 1 | the repository is archived, or the maintainer is retiring the code the patch touched |
 
@@ -65,6 +66,7 @@ be checked against the thread instead of trusted.
 | repo | PR | category | evidence |
 |---|---|---|---|
 | AmrMohamed001/Baianat-task | [#32](https://github.com/AmrMohamed001/Baianat-task/pull/32) | `merged` | merged_at is set |
+| andrechristikan/ack-nestjs-boilerplate | [#701](https://github.com/andrechristikan/ack-nestjs-boilerplate/pull/701) | `merged` | merged_at is set |
 | CloudWaddie/LMArenaBridge | [#187](https://github.com/CloudWaddie/LMArenaBridge/pull/187) | `merged` | merged_at is set |
 | Crequency/KitX | [#297](https://github.com/Crequency/KitX/pull/297) | `merged` | merged_at is set |
 | FinAegis/core-banking-prototype-laravel | [#1401](https://github.com/FinAegis/core-banking-prototype-laravel/pull/1401) | `merged` | merged_at is set |
