@@ -15,7 +15,7 @@ engine, the isolation jails and the binary parsers are `std`-only Rust that buil
 files. No third-party packages, no crates, no package index, no network at scan time — it installs on
 an air-gapped box and runs from a pre-commit hook.
 
-**Shengcun is new.** It is still being built, it gets better every week, and eighteen fixes merged
+**Shengcun is new.** It is still being built, it gets better every week, and twenty-three fixes merged
 upstream in its first weeks of hunting is the floor, not the ceiling.
 
 ![Shengcun scanning a repository](docs/assets/shengcun-demo.gif)
@@ -34,17 +34,17 @@ Everything below is generated from GitHub by the daily run, not typed in.
 
 | | Count |
 |---|---|
-| Merged upstream | **18** |
-| Closed without a merge | **30** |
-| Open, awaiting a maintainer | **82** |
-| Pull requests opened in total | **130** |
+| Merged upstream | **23** |
+| Closed without a merge | **31** |
+| Open, awaiting a maintainer | **79** |
+| Pull requests opened in total | **133** |
 
 Closed without a merge, by reason:
 
 | Reason | Count |
 |---|---|
 | No maintainer reply | 7 |
-| Already fixed upstream | 5 |
+| Already fixed upstream | 6 |
 | Closed by us: duplicate or bad patch | 8 |
 | Taken upstream another way | 3 |
 | Declined by a maintainer | 2 |
@@ -78,8 +78,8 @@ never a flood. Anything not used carries into the next day instead of evaporatin
 
 ```console
 $ python3 scripts/pr_quota.py
-baseline 5 + 1 unused merge credit(s) = 6 pull requests today (cap 15, carry 0), 55/100 open
-(merged 11, credits used 7, mistake penalties 3)
+baseline 5 + 7 unused merge credit(s) = 12 pull requests today (cap 15), 79/100 open
+(merged 23, credits used 9, mistake penalties 7)
 ```
 
 **100 open pull requests, maximum.** At the cap, filing stops — the only ways forward are a merge, a close
