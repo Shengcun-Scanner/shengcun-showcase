@@ -8,11 +8,18 @@ Schema: **base category** (merged / closed without a merge / open) → **subcate
 pull requests in it share) → **each pull request**, with its base and subcategory, its title, and
 a short note on what happened and what it changed in the engine.
 
-**Lifetime: 130 pull requests** — 18 merged, 30 closed without a merge, 82 open.
+**Lifetime: 133 pull requests** — 23 merged, 31 closed without a merge, 79 open.
 
-## Merged — 18
+## Merged — 23
 
-### merged upstream — 18
+### merged upstream — 23
+
+- **NinePiece2/NineLanCacheUI [#227](https://github.com/NinePiece2/NineLanCacheUI/pull/227)** — `merged` / `merged upstream` — *ci: read the branch name from the environment.* The prettier workflow runs on `pull_request` with `contents: write` and pasted the source branch name into its push step, so a fork branch name was shell text next to a token that commits. Merged on 2026-12-11: the write-enabled formatter workflow is now ranked as a sink.
+- **r-shafi/open-movie-tracker [#26](https://github.com/r-shafi/open-movie-tracker/pull/26)** — `merged` / `merged upstream` — *ci: pass the pull request title through the environment.* The commitlint step echoed the title into itself through the shell; the patch hands it over as an environment value. Merged on 2026-12-10.
+- **oscript-library/gitsync [#397](https://github.com/oscript-library/gitsync/pull/397)** — `merged` / `merged upstream` — *security: pass pull-request values to sonar-scanner through env.* `github.event.pull_request.head.ref` was written into the `run:` script of a `pull_request_target` step holding `SONARQUBE_TOKEN`, so the branch name was parsed as shell syntax beside a live secret. Merged on 2026-12-10 across three workflows.
+- **softwarekleberson/E-commerce [#26](https://github.com/softwarekleberson/E-commerce/pull/26)** — `merged` / `merged upstream` — *fix(compose): bind datastore to loopback.* Redis was published on every host interface with no password; the patch binds it to loopback. Merged on 2026-12-09.
+
+- **rustdesk/rustdesk [#17527](https://github.com/rustdesk/rustdesk/pull/17527)** — `merged` / `merged upstream` — *security: fix(windows): pass the message buffer as %s, not as the format.* A Windows driver logged an attacker-influenced buffer as the printf format string in `IddController.c`. Merged on 2026-12-10: the highest-reach repository the rule has landed in, and the first time the format-string rule produced an accepted patch in C.
 
 _a maintainer merged the patch, so the finding and the fix both held_
 
@@ -35,7 +42,7 @@ _a maintainer merged the patch, so the finding and the fix both held_
 - **sameerasw/my-internet [#3513](https://github.com/sameerasw/my-internet/pull/3513)** — `merged` / `merged upstream` — *security: shell injection in the Telegram notify workflow.* The Telegram notify step interpolated its payload into shell text; it is passed through env now. Merged, and the notify-step sink was promoted in rule priority.
 - **sameerasw/airsync-mac [#308](https://github.com/sameerasw/airsync-mac/pull/308)** — `merged` / `merged upstream` — *security: shell injection in the Telegram notify workflow.* The same notify-step injection in the maintainer's sibling repository, fixed the same way and merged. It showed the rule generalises across one author's projects.
 
-## Closed without a merge — 30
+## Closed without a merge — 31
 
 ### no maintainer reply — 7
 
@@ -49,7 +56,7 @@ _the pull request was closed with no reply at all, so the finding was never judg
 - **makura-games/lust-station [#707](https://github.com/makura-games/lust-station/pull/707)** — `closed without a merge` / `no maintainer reply` — *security: ci: write the pull request title and body from the environment.* The pull request title and body were written into a shell step; closed with no reply. The patch was sound but unjudged, so it stays a lead.
 - **mapping-commons/rda-fair-mappings [#144](https://github.com/mapping-commons/rda-fair-mappings/pull/144)** — `closed without a merge` / `no maintainer reply` — *security: shell injection in the use case generator.* A generator step executed its input and the pull request closed unanswered. Kept as a lead, and the generator-shape rule was left as it was.
 
-### already fixed upstream — 5
+### already fixed upstream — 6
 
 _the tree already carried the fix, or another contributor's pull request did_
 
@@ -58,6 +65,7 @@ _the tree already carried the fix, or another contributor's pull request did_
 - **gitdmnt/udamanami [#78](https://github.com/gitdmnt/udamanami/pull/78)** — `closed without a merge` / `already fixed upstream` — *security: ci: read the notification fields from the environment.* Closed as fixed in a newer pull request of the maintainer's. It is why the engine now checks upstream before drafting, not after a maintainer replies.
 - **po-ui/po-angular [#3008](https://github.com/po-ui/po-angular/pull/3008)** — `closed without a merge` / `already fixed upstream` — *security: shell injection in the Discord issue notification.* Master already carried the fix when the branch was pushed, so we closed it ourselves. It drove the pre-flight comparison against upstream.
 - **clearml/clearml-web [#195](https://github.com/clearml/clearml-web/pull/195)** — `closed without a merge` / `already fixed upstream` — *security: shell injection in the issue to Pylon workflow.* The repository already carried the env change, so the patch was obsolete on arrival. Same lesson, and the upstream read is now mandatory before publishing.
+- **ayberkaarda/Keystone-ERP [#97](https://github.com/ayberkaarda/Keystone-ERP/pull/97)** — `closed without a merge` / `already fixed upstream` — *fix(compose): bind redis to loopback.* Redis exposed in an ERP project. Open; the service is unauthenticated by default, so the exposure is one step from data loss.
 
 ### closed by us: duplicate or bad patch — 8
 
@@ -102,9 +110,9 @@ _closed for a reason outside the buckets above, or because the code is being ret
 - **upx/upx [#18977](https://github.com/upx/upx/pull/18977)** — `closed without a merge` / `other or retired code` — *security: ci: print the pull request context from the environment.* Master had already moved the value into env, so the branch was obsolete the moment it was pushed. The maintainer's last word said as much.
 - **microsoft/Agents-for-net [#1095](https://github.com/microsoft/Agents-for-net/pull/1095)** — `closed without a merge` / `other or retired code` — *security: ci: pass the branch name to the pipeline trigger as data.* The maintainer said it was remnants of an earlier change, so the code is legacy. The sink was real but the path is going away.
 
-## Open — 82
+## Open — 79
 
-### awaiting review: shell injection in CI — 57
+### awaiting review: shell injection in CI — 56
 
 _the value is interpolated into a workflow `run:` block; the patch passes it through `env` instead_
 
@@ -113,10 +121,8 @@ _the value is interpolated into a workflow `run:` block; the patch passes it thr
 - **swxsoc/swxsoc_reach [#70](https://github.com/swxsoc/swxsoc_reach/pull/70)** — `open` / `awaiting review: shell injection in CI` — *ci: read the pull request repository and ref from env.* The repository and ref values were spliced into a shell step. The patch reads both from env, and the case widened the workflow rule to multi-value interpolations.
 - **TykTechnologies/tyk [#9058](https://github.com/TykTechnologies/tyk/pull/9058)** — `open` / `awaiting review: shell injection in CI` — *ci: pass the pull request refs through the environment.* A large Go project splicing pull request refs into a run block. Open and awaiting review; the sink is the same one the merged entity#168 case proved real.
 - **bcgov/bcparis-service [#385](https://github.com/bcgov/bcparis-service/pull/385)** — `open` / `awaiting review: shell injection in CI` — *ci: write the git branch from the environment.* The retry after the malformed #384: same sink, this time with a diff that applies. It is the case that made the fork build check mandatory.
-- **r-shafi/open-movie-tracker [#26](https://github.com/r-shafi/open-movie-tracker/pull/26)** — `open` / `awaiting review: shell injection in CI` — *ci: pass the pull request title through the environment.* The clean re-do of the empty #25, with the base read from the repository. Still open; it exists to prove the base-detection fix works.
 - **intrinio/intrinio-realtime-java-sdk [#36](https://github.com/intrinio/intrinio-realtime-java-sdk/pull/36)** — `open` / `awaiting review: shell injection in CI` — *security: pass the pull-request body to the slack step through env.* The Slack step took the pull request body as shell text. The patch passes it through env, and it is the Java-side twin of the notify-step sink already merged twice.
 - **sportorg/pysport [#583](https://github.com/sportorg/pysport/pull/583)** — `open` / `awaiting review: shell injection in CI` — *security: pass the pull-request title to the title check through env.* The title check interpolated the pull request title into a shell string. It replaced our duplicate #582 and is the version the maintainer actually gets to judge.
-- **oscript-library/gitsync [#397](https://github.com/oscript-library/gitsync/pull/397)** — `open` / `awaiting review: shell injection in CI` — *security: pass pull-request values to sonar-scanner through env.* Pull request values reached the sonar-scanner invocation as shell text. This is the pull request our #398 and #399 duplicated, so it carries the whole cluster.
 - **vanessa-opensource/add [#1173](https://github.com/vanessa-opensource/add/pull/1173)** — `open` / `awaiting review: shell injection in CI` — *ci: pass the pull request branch names through the environment.* Two branch names, both spliced into a shell step; the patch reads them from env. Plural values are a shape the rule now handles explicitly.
 - **nuwax-ai/nuwaclaw [#25](https://github.com/nuwax-ai/nuwaclaw/pull/25)** — `open` / `awaiting review: shell injection in CI` — *ci: pass the pull request title through the environment.* The pull request title was expanded inside a run block; it arrives as env now. The sibling #24 covers the same repository, so one of the two will be closed as a duplicate.
 - **mind-inria/hidimstat [#885](https://github.com/mind-inria/hidimstat/pull/885)** — `open` / `awaiting review: shell injection in CI` — *ci: read the branch name from the environment.* A scientific Python project expanding a branch name into a shell step. Open; the patch is one line and matches the maintainer's existing style.
@@ -128,7 +134,6 @@ _the value is interpolated into a workflow `run:` block; the patch passes it thr
 - **stellarwp/kadence-blocks [#1727](https://github.com/stellarwp/kadence-blocks/pull/1727)** — `open` / `awaiting review: shell injection in CI` — *security: prevent shell injection from the PR branch name and dispatch inputs in zip.yml.* A popular WordPress plugin expanding both a branch name and dispatch inputs in one zip step. Two sources in one sink made the rule learn to look at dispatch payloads too.
 - **mind-inria/hidimstat [#883](https://github.com/mind-inria/hidimstat/pull/883)** — `open` / `awaiting review: shell injection in CI` — *security: pass the PR branch name through env instead of interpolating it in the shell.* The earlier attempt on the same file as #885, with a longer commit message. Open, and the pair exists because the first was pushed before the base check existed.
 - **RasimAghayev/integrationhub [#80](https://github.com/RasimAghayev/integrationhub/pull/80)** — `open` / `awaiting review: shell injection in CI` — *ci: read the PR branch name from the environment.* A small integration project splicing the branch name into a shell step. Open; the diff is two lines and it is the kind of pull request that merges quickly or not at all.
-- **NinePiece2/NineLanCacheUI [#227](https://github.com/NinePiece2/NineLanCacheUI/pull/227)** — `open` / `awaiting review: shell injection in CI` — *ci: read the branch name from the environment.* A LAN cache UI reading the branch name as shell text. Open, and the repository is small enough that the maintainer will see it without a notification.
 - **unaveragetech/PagesXcrawler [#186](https://github.com/unaveragetech/PagesXcrawler/pull/186)** — `open` / `awaiting review: shell injection in CI` — *ci: read the issue title from the environment.* The issue title was expanded in a shell step. Open; the sibling #185 covers the crawl request itself, so the pair shows two inputs reaching the same workflow.
 - **pmb2/tba-static [#2](https://github.com/pmb2/tba-static/pull/2)** — `open` / `awaiting review: shell injection in CI` — *ci: read the issue title and body from the environment.* Both the title and the body were spliced into a shell step. Open, and the two-value shape is what the notification-body rule was built from.
 - **codylam1228/loa-game [#98](https://github.com/codylam1228/loa-game/pull/98)** — `open` / `awaiting review: shell injection in CI` — *ci: read the issue title from the environment.* An issue title reaching a shell step in a small game project. Open; it is one of a pair with #97, which fixes the same file through a different variable.
@@ -165,8 +170,10 @@ _the value is interpolated into a workflow `run:` block; the patch passes it thr
 - **INESCTEC/yake [#114](https://github.com/INESCTEC/yake/pull/114)** — `open` / `awaiting review: shell injection in CI` — *security: shell injection in the release notes step.* The release notes step executed a value it had just assembled. Open, and the release-step variant is the one that runs with a write token, so it matters more than most.
 - **intrinio/intrinio-realtime-python-sdk [#47](https://github.com/intrinio/intrinio-realtime-python-sdk/pull/47)** — `open` / `awaiting review: shell injection in CI` — *security: shell injection in the Slack message step.* A Slack message step executing its input. Open; the Python sibling of #36, and the pair shows the same sink in two SDKs.
 - **superlinear-ai/substrate [#344](https://github.com/superlinear-ai/substrate/pull/344)** — `open` / `awaiting review: shell injection in CI` — *security: shell injection in the PR title check workflow.* The title check executed the pull request title. Open; the title-check variant is the single most common shape in this whole ledger.
+- **purton-tech/cloak [#109](https://github.com/purton-tech/cloak/pull/109)** — `open` / `awaiting review: shell injection in CI` — *security: ci(choose-runner): pass the PR title through env, not run.* The runner-choice step compares the pull request title inside a `run:` block, so a crafted title is shell text. The patch hands the title over as an environment value. Opened 2026-12-10, no reply yet.
+- **shotgun-sh/shotgun [#560](https://github.com/shotgun-sh/shotgun/pull/560)** — `open` / `awaiting review: shell injection in CI` — *security: ci(issue-notifications): pass issue fields through env, not run.* The Slack notification step interpolates the new issue's title, body, author, URL and number straight into its script. The patch passes each field through `env`. Opened 2026-12-10, no reply yet.
 
-### awaiting review: development services exposed — 21
+### awaiting review: development services exposed — 19
 
 _a datastore or broker is published on every interface, usually with no authentication_
 
@@ -185,10 +192,8 @@ _a datastore or broker is published on every interface, usually with no authenti
 - **CristianEstebanGomez/cryptopulse [#1](https://github.com/CristianEstebanGomez/cryptopulse/pull/1)** — `open` / `awaiting review: development services exposed` — *fix(compose): bind datastore to loopback.* A crypto dashboard with its datastore on 0.0.0.0. Open; the patch is the same loopback binding that has merged in five repositories.
 - **BasanthPR/UberEats [#1](https://github.com/BasanthPR/UberEats/pull/1)** — `open` / `awaiting review: development services exposed` — *fix(compose): bind datastore to loopback.* A clone project exposing its datastore. Open, and the finding is the most common single line in this ledger.
 - **89karthikeya/Skill_Sync_Sprint [#1](https://github.com/89karthikeya/Skill_Sync_Sprint/pull/1)** — `open` / `awaiting review: development services exposed` — *fix(compose): bind datastore to loopback.* The same exposure in a sprint project. Open; the patch is minimal and the repository is small enough for a fast review.
-- **ayberkaarda/Keystone-ERP [#97](https://github.com/ayberkaarda/Keystone-ERP/pull/97)** — `open` / `awaiting review: development services exposed` — *fix(compose): bind redis to loopback.* Redis exposed in an ERP project. Open; the service is unauthenticated by default, so the exposure is one step from data loss.
 - **NirKli/WattBot [#191](https://github.com/NirKli/WattBot/pull/191)** — `open` / `awaiting review: development services exposed` — *fix(compose): bind mongo to loopback and reach it by service name.* MongoDB exposed, with the patch also switching the app to the compose service name. Open; the second half is what keeps the fix from breaking local runs.
-- **quang0204/NextGen [#25](https://github.com/quang0204/NextGen/pull/25)** — `open` / `awaiting review: development services exposed` — *fix(compose): bind redis to loopback.* Redis published on every interface. Open, and the patch matches the pattern the merged Baianat-task case established.
-- **softwarekleberson/E-commerce [#26](https://github.com/softwarekleberson/E-commerce/pull/26)** — `open` / `awaiting review: development services exposed` — *fix(compose): bind datastore to loopback.* A datastore exposed in an e-commerce project. Open; the diff is one line and the reasoning is in the commit message.
+- **quang0204/NextGen [#25](https://github.com/quang0204/NextGen-BackEnd/pull/25)** — `open` / `awaiting review: development services exposed` — *fix(compose): bind redis to loopback.* Redis published on every interface. Open, and the patch matches the pattern the merged Baianat-task case established.
 - **UtkarshDutta004/askmydocs [#8](https://github.com/UtkarshDutta004/askmydocs/pull/8)** — `open` / `awaiting review: development services exposed` — *fix(compose): bind redis to loopback.* Redis exposed in a document Q&A project. Open; the repository is a portfolio piece, so the fix also improves what a reviewer sees.
 - **marcj/deepkit [#782](https://github.com/marcj/deepkit/pull/782)** — `open` / `awaiting review: development services exposed` — *security: dev databases are published on every interface without credentials.* A framework publishing several dev databases with no credentials at all. Open; the framework case matters because every user inherits the compose file.
 
