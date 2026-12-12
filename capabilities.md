@@ -1,55 +1,65 @@
 # Capabilities
 
 What Shengcun does today, taken from the private repository and measured on the
-tree that carries all 45 feature branches. **192 per-language rules over 96 file
-suffixes** across **43 language readers**, **96 secret patterns** with structural
-validators, **75 command names** (82 registrations, 26 of them the `live` phase
-machine), **125 scanner modules**, **8 Rust crates** and one rust-graph fact pass
-behind every rule path.
+merged feature-branch tree. **195 per-language rules over 96 file suffixes**
+across **43 language readers**, **96 secret patterns** with structural validators,
+**82 command registrations** (53 top-level, including `live` with 16 phase
+subcommands), **106 scanner modules**, **8 Rust crates**, and a rust-graph engine
+with a nine-crate deep CST parser behind the rule paths that read facts.
 
 Every number here is countable from the repository: `Rule("ID"` in
-`shengcun/scanners/langs/*.py`, `"SEC-` ids in `shengcun/scanners/secrets*.py`,
-`add_parser("` in the CLI and `live/cli.py`, module counts from
-`shengcun/scanners/`, crate directories under `rust/`.
+`shengcun/scanners/langs/*.py`, the length of `SECRET_PATTERNS` in
+`shengcun/scanners/secrets*.py`, the parsed argparse tree, `scanners/*.py`, and
+crate directories under `rust/` and `crates/` in rust-graph.
 
 ## Engine
 
 - **One parse, every rule: rust-graph CST facts**
-  100 of the 192 per-language rules are answered by the engine's decoded facts
+  100 of the 195 per-language rules are answered by the engine's decoded facts
   (calls, assignments, the names inside both) and the regex table refuses those
-  ids, so no rule is parsed twice by two parsers that can disagree. The other 92
+  ids, so no rule is parsed twice by two parsers that can disagree. The other 95
   are constructs the grammar does not model (asm mnemonics, COBOL, `unsafe {`),
-  listed with their reason in `data/text_rules.json`. The Python AST family, the
-  taint family, prompt-surface detection and blast-radius read the same pass;
+  listed with their reason in `data/text_rules.json`;
+  `tests/test_facts_ownership.py` asserts the two sets partition the language
+  modules. The AST, taint, prompt-surface and blast-radius families read the same
+  pass, and `shengcun_graph` builds the call graph they read;
   `docs/ENGINE-MIGRATION.md` is the map.
 
 - **Pinned engine, checked doctor, mechanical sync**
-  `shengcun/rust_graph.json` pins the minimum engine version, the source commit,
-  the fact dialect and the binary hash; `scripts/sync_rust_graph.sh` builds,
-  re-pins, runs the pin tests and pushes, and the rust-graph checkout calls it
-  from a post-commit hook. `scripts/update_rust_graph.sh` builds the binary into
-  the gitignored `bin/`. `shengcun doctor` fails when the resolved binary is older
-  than the pin and warns when the dialect moved or no binary is built, so a stale
-  build cannot masquerade as the one under test. `scripts/compare_facts_langs.py`
-  and `tests/test_facts_ownership.py` print and enforce what each rule path
-  reports, so equivalence is a check rather than a promise.
+  `shengcun/rust_graph.json` pins the engine version, source commit, fact dialect
+  and binary hash; `scripts/sync_rust_graph.sh` builds, re-pins and pushes from a
+  rust-graph post-commit hook. `shengcun doctor` fails when the resolved binary is
+  older than the pin and warns when the dialect moved.
+
+- **A real CST parser, not a regex tier: the nine deep crates**
+  rust-graph's `crates/` split one parser into parts that build and test apart:
+  `deep-abi` is the dependency-free contract shared by the rest; `deep-lex` is a
+  context-sensitive, zero-copy lexer that hands out byte spans and never builds a
+  `String`; `deep-tables` generates LALR(1) tables (FIRST/FOLLOW, itemsets,
+  lookahead, conflict resolution, row-displacement compression) on std alone;
+  `deep-grammars` writes the Python, JavaScript and TypeScript grammars in the
+  `grammar!` DSL, `deep-rt` is the shared runtime, and `rust-graph-deep` is that
+  DSL as a `proc_macro` without `syn`. `deep-bench` carries the 2x gate,
+  `deep-conformance` scores the parser against real code and `deep-fuzz` mutates
+  and shrinks inputs over span and round-trip invariants: the CST is measured, not
+  trusted because it compiles.
 
 ## Static analysis
 
-- **192 rules over 96 suffixes, one declarative rule shape**
+- **195 rules over 96 suffixes, one declarative rule shape**
   Each rule is data: id, matcher, severity, CWE, remediation and a benign sample
-  the suite asserts must not fire. C, C++, C#, Ruby, PHP, Go, Rust, Swift, Kotlin,
-  Scala, Solidity, COBOL, Zig, Fortran, Erlang, Elixir, Clojure, Haskell, Nim,
-  Pascal, VB, Objective-C, Dart, Julia, Lua, R, Perl, PowerShell, MATLAB, Groovy,
-  Crystal, D, Elm, F#, OCaml, Awk, SQL and shell produce the same finding record,
-  so triage, SARIF export and reporting never care which grammar found the bug.
+  the suite asserts must not fire. C, C++, C#, Java, Kotlin, Scala, Groovy, Ruby,
+  PHP, Python, JavaScript, TypeScript, Go, Rust, Swift, Objective-C, Dart, Julia,
+  Lua, R, Perl, PowerShell, MATLAB, Crystal, D, Zig, Nim, Pascal, VB, VB.NET,
+  Delphi, COBOL, Fortran, Erlang, Elixir, Clojure, Haskell, OCaml, F#, Elm,
+  Solidity, SQL, Awk, Tcl, shell and assembly produce the same finding record, so
+  triage, SARIF export and reporting never care which grammar found the bug.
 
 - **Python AST family, nine rules**
   `AST-001` through `AST-012` (no 004, 007 or 008): `shell=True`, `eval`/`exec`,
   unsafe deserialization, formatted SQL, `verify=False`, MD5/SHA1, `mktemp`,
   `assert` as an authorization check, and a socket bound to `0.0.0.0`. The
-  fact pass places the call; the located line decides the keyword argument,
-  because the event grammar carries no literal values.
+  fact pass places the call and the located line decides the keyword argument.
 
 - **Interprocedural taint anchored at the sink**
   `TAINT-001` to `TAINT-004`: a finding lands on the call that reaches the shell,
@@ -57,59 +67,109 @@ Every number here is countable from the repository: `Rule("ID"` in
   name. A path with a sanitizer stays LOW and visible rather than disappearing.
   Anything the engine cannot prove is graded a candidate, never a confirmed hit.
 
+- **Resolvers that know when a dangerous-looking call is not one**
+  A shared pattern table over-reports unless each language's semantics settle the
+  call: `child_process.py` accepts `exec(` as Node's only when the file did not
+  define its own; `ruby_shell.py` separates argv `system` from the string form and
+  `ruby_dispatch.py` proves a dispatcher is a lookup table; `rust_command.py`
+  requires `std::process::Command` and `rust_ffi.py` checks a `transmute` against
+  the symbol's signature; `jvm_exec.py` splits the two `Runtime.exec` overloads;
+  `go_sql.py`, `sql_binding.py` and `sql_quoting.py` test whether a statement is
+  bound or quoted, and `php_deser.py`/`php_shell.py` do the same for `unserialize`
+  and command strings; `ssti.py` asks whether a template was compiled from a
+  string a stranger can write.
+
 - **Post-quantum readiness, six rules**
-  `scanners/pqc.py` reports the cryptography that has an end date rather than a
-  bug: `PQC-KEX-001` for ECDH, X25519 and finite-field Diffie-Hellman,
-  `PQC-RSA-ENC-001` for RSA encryption and key wrapping, `PQC-SIG-001` for RSA,
-  ECDSA and Ed25519 signatures, `PQC-TLS-001` for a configuration that pins TLS
-  1.2 or older and so cannot negotiate a hybrid group, `PQC-DEPRECATED-001` for
-  draft names (Kyber, Dilithium, SPHINCS+, Falcon) that no longer interoperate,
-  and `PQC-KEY-001` as a LOW-value inventory of key material to rotate. Every
-  finding names its replacement (ML-KEM for key establishment, ML-DSA or SLH-DSA
-  for signatures), because "you are vulnerable" without "replace it with what" is
-  not actionable. It reads fifteen languages plus nginx, Compose and Terraform; it
-  does not report AES, ChaCha20 or SHA-2, whose answer is a longer key rather than
-  a migration; and it stays silent on a file that already carries ML-KEM, ML-DSA
-  or a hybrid group — that file is mid-migration, which is the destination, not a
-  finding.
+  `scanners/pqc.py` reports cryptography with an end date rather than a bug:
+  `PQC-KEX-001` for ECDH, X25519 and finite-field DH, `PQC-RSA-ENC-001` for RSA
+  encryption, `PQC-SIG-001` for RSA, ECDSA and Ed25519, `PQC-TLS-001` for TLS 1.2
+  or older (no hybrid group), `PQC-DEPRECATED-001` for draft names (Kyber,
+  Dilithium, SPHINCS+, Falcon) and `PQC-KEY-001` as a LOW key-rotation inventory.
+  Every finding names its replacement (ML-KEM, ML-DSA or SLH-DSA); it reads 46
+  code and config suffixes plus nginx, Caddy, HAProxy, Envoy, Traefik and Compose,
+  skips AES/ChaCha20/SHA-2 (a longer key, not a migration) and stays silent on a
+  file already carrying ML-KEM,
+  ML-DSA or a hybrid group: that file is the destination, not a finding.
 
 - **96 secret patterns with validators that reject look-alikes**
   Cloud keys, payment rails, CI tokens, SSH and PEM bodies, connection strings and
-  JWTs (`secrets.py` plus `secrets_extra_cloud.py`, `secrets_extra_cicd.py`,
-  `secrets_extra_payai.py`), each backed by a structural check: a PEM header
-  without a body is a constant, a database URL whose password repeats the user is
-  a template default, the jwt.io sample is documentation. `secrets --stdin --json
-  --redact` scans a blob from a pipe that never reached a disk.
+  JWTs (`secrets.py`, `secrets_extra_{cloud,cicd,payai,gaps,v2}.py`, the
+  gitleaks-derived `secrets_gitleaks_port.py`), each with a structural check: a
+  PEM header without a body is a constant, a database URL whose password repeats
+  the user is a template default, the jwt.io sample is documentation. `secrets
+  --stdin --json --redact` scans a pipe, never a disk.
+
+- **From "looks like a key" to "is a live key, and where did it go"**
+  `scanners/secret_verify.py` makes one read-only identity or balance call against
+  the credential's own issuer and nowhere else, opt-in, so a finding can say live
+  or revoked instead of only present. `scanners/provenance.py` runs the taint
+  oracle with the secret literal as the source and reports where it reaches — an
+  outbound call, a log line, an env write, an image, a query or a shell — so the
+  response is scoped to the blast radius, not the file. `scanners/public_keys.py`
+  keeps a key that is public by design out of the queue: documentation, not an
+  incident.
 
 - **IaC, CI/CD and supply chain from the same pass**
-  Container and Compose (`IAC-*`), Kubernetes workloads (`K8S-*`) and RBAC
-  (`K8S-RBAC-001..004`), Terraform (`IAC-TF-001..004`), GitHub Actions
-  (`CICD-001..004`), manifest pinning and typo-squat candidates (`SUP-*`).
-  `sbom` writes CycloneDX and queries OSV; `scan --compliance soc2|pci|hipaa|cis`
-  annotates the control each finding evidences.
+  Container and Compose (`IAC-*`) with the Linux capability catalogue and
+  sensitive host-path bind mounts (`container_capabilities.py`,
+  `container_host_paths.py`), Kubernetes workloads (`K8S-*`) and RBAC
+  (`K8S-RBAC-001..004`), Terraform policy-as-code (`iac.py`, `IAC-TF-001..004`),
+  GitHub Actions (`CICD-001..004`, `cicd_workflow.py`), manifest pinning,
+  typo-squat candidates and dependency hygiene (`SUP-*`, `supply_chain.py`), and
+  commit history (`git_history.py` enforces a blast-radius limit and refuses a
+  credential entering the log). `sbom` writes CycloneDX and queries OSV; `scan
+  --compliance soc2|pci|hipaa|cis` annotates the control each finding evidences.
 
 - **Model weights, pickle payloads, PE and ELF binaries, legacy source**
-  `scanners/pickle_inspector.py` disassembles a payload with `pickletools.genops`
-  and never executes it; `scanners/model_weights.py` separates a weights file
-  from a `REDUCE` payload; the `shengcun_pe` and `shengcun_elf` crates parse
-  DOS/NT headers, sections, imports, entropy and ELF segments into `BINARY-*`
-  findings; `scanners/legacy_source.py` reads Delphi and VB6, where the credential
-  and command-execution syntax parses as neither C nor Python.
+  `pickle_inspector.py` disassembles a payload with `pickletools.genops` and never
+  executes it; `model_weights.py` separates weights from a `REDUCE` payload; the
+  `shengcun_pe` and `shengcun_elf` crates parse headers, sections, imports,
+  entropy, segments and hardening flags into `BINARY-*` findings;
+  `legacy_source.py` reads Delphi and VB6, which parse as neither C nor Python.
 
 - **Web authentication and privilege surfaces**
   `scanners/web_auth.py` reports `WEB-COOKIE-MISSING-FLAGS`,
-  `WEB-MFA-BYPASS-SURFACE` and `WEB-UNPROTECTED-API`: how a stolen cookie becomes
-  a session, read from source. `scanners/priv_esc.py` reports `PRIV-ESC-SUID`,
-  `PRIV-ESC-UNQUOTED-SERVICE` and `PRIV-ESC-WEAK-PERMS`.
-  `scanners/network_opsec.py` reads Nginx, Caddy and HAProxy configuration for
-  `NET-*` exposure.
+  `WEB-MFA-BYPASS-SURFACE` and `WEB-UNPROTECTED-API` — how a stolen cookie becomes
+  a session, from source; `priv_esc.py` reports `PRIV-ESC-SUID`,
+  `PRIV-ESC-UNQUOTED-SERVICE` and `PRIV-ESC-WEAK-PERMS`; `network_opsec.py` reads
+  Nginx, Caddy and HAProxy configuration for `NET-*` exposure.
 
 - **Agent and MCP surfaces**
   `MCP-001..005` covers a raw shell registered as a server, a literal credential
   in an `env` block, a root-path mount, a tool description that instructs the
   model, and a remote endpoint over plaintext HTTP. `AGT-005` flags an
   interpolated value inside prompt text and grades it by where the value came
-  from.
+  from. `scanners/agent_opsec.py` is the wider audit of the same surface: MCP
+  configuration, agent prompts, environment blocks and privilege escalations an
+  agent can reach.
+
+- **Prose is not code, and a template is not a sink**
+  The lexer does not skip comments, so `eval()` inside a docstring arrives as a
+  call fact with a line number. `scanners/noncode.py` classifies code versus prose
+  per line and drops a call that is a comment, and `prose_data.py` keeps a
+  documentation table out of the parser. `dom_markup.py` proves every value in an
+  `innerHTML` template is a literal `const` or the `.map` parameter, and
+  `dom_detached.py` drops an assignment landing in an inert `<template>` or an
+  element never appended to a live tree.
+
+- **Defect classes that survive translation, and behaviour that does not need it**
+  `scanners/sast.py` grades classes by attacker capability, not reputation:
+  `TPL-FOREIGN-EVAL`, `XML-ENTITY-ESCAPE`, `DESER-UNTRUSTED-LOAD`,
+  `ARCHIVE-PATH-BREAKOUT`, `NAV-EXTERNAL-TARGET`, `TOKEN-SIG-BYPASS`,
+  `COMPARE-TIMING-LEAK`, `HTTP-CLIENT-REBOUND`, `CIPHER-BLOCK-PATTERN`,
+  `RNG-WEAK-MATERIAL`, `TEMPFILE-NAME-RACE`, `FRAME-DEBUG-EXPOSED` — each from a
+  public spec. `scanners/malware_behaviour.py` goes the other way: fold byte
+  arrays, concatenation, base64 and hex first, then match a whole behaviour shape,
+  so `MAL-001..003` fire on obfuscated PHP, C, C#, C++ or Rust without matching
+  real tooling.
+
+- **Repository traps a reviewer's eye slides off**
+  `scanners/repo_traps.py` scores, rather than asserts, where review stops:
+  `TRAP-UNICODE` (bidi controls, Trojan Source), `TRAP-NPM` (lifecycle scripts
+  that download or eval), `TRAP-VSCODE` (`runOn: folderOpen`), `TRAP-MSBUILD` (a
+  build event running a downloader), `TRAP-STRUCTURE` (too large or wide to
+  review) and `TRAP-IOC` (a known-malicious hash). Per-indicator weights and three
+  bands keep a weak signal a LOW lead.
 
 - **Custom rules in YAML, linted for ReDoS before they run**
   `rules lint` validates a rule file (structure, patterns, catastrophic
