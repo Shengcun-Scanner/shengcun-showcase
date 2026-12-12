@@ -180,121 +180,135 @@ crate directories under `rust/` and `crates/` in rust-graph.
 
 - **Diff-scoped scanning**
   `diff-scan --base <ref>` scans only the changed files plus one hop of the call
-  graph in both directions, marks every finding `introduced: true|false`, and
-  reports a sink that was unreachable at the base and is reachable now. No graph
-  means it still scans the changed files and says so on stderr.
+  graph in both directions, marks every finding `introduced: true|false` and names
+  a sink that was unreachable at the base and is reachable now; with no graph it
+  still scans the changed files and says so on stderr.
 
 - **Reachability, attestations, lifecycle, blast radius and suppressions**
   `reachability` asks whether a vulnerable dependency is called and adds
   `reachability`/`adjusted_severity` without mutating the original severity;
   `attest verify|baseline` signs the finding set with HMAC, Ed25519 or ML-DSA-65
-  (FIPS 204, via the `shengcun_pqc` crate) and proves a baseline edit; `lifecycle migrate|report` reports new, carried, fixed and
-  regressed findings with median and p90 MTTR; `blast-radius` follows a committed
-  secret to the capability it grants and prints `file-local` scope when no graph
-  is available; `suppressions` refuses a dated entry without a reason and makes a
-  lapsed one fire again as `SUPPRESSION-EXPIRED`.
+  and proves a baseline edit; `lifecycle migrate|report` reports new, carried,
+  fixed and regressed findings with median and p90 MTTR; `blast-radius` follows a
+  secret to the capability it grants (`file-local` without a graph);
+  `suppressions` refuses a dated entry without a reason and makes a lapsed one
+  fire as `SUPPRESSION-EXPIRED`.
 
 - **Signatures and key establishment that outlive RSA**
-  `shengcun_pqc` is the eighth Rust crate: ML-DSA-65 (FIPS 204) signs a report
-  or a finding set, and ML-KEM-768 (FIPS 203) establishes a shared key, both from
-  RustCrypto's `ml-dsa` and `ml-kem` under Apache-2.0/MIT. A report attestation
-  carries the algorithm, the SHA-256 digest, the public key and the 3309-byte
-  signature in hex, so a verifier needs nothing but the file and the binary;
-  `pqc.seal` / `pqc.open_sealed` turn an ML-KEM secret into a keyed stream with
-  HMAC-SHA256 and refuse a single flipped byte. The secret on disk is the
-  32-byte (signing) or 64-byte (KEM) seed the standard derives its pair from, so
-  a backup is one short hex line, and the Python package still has no crypto
-  dependency of its own. Both crates carry the same warning their README does:
-  pure Rust, test-vector checked, not yet independently audited.
+  `shengcun_pqc` (one of the 8 Rust crates): ML-DSA-65 (FIPS 204) signs a report
+  or finding set and ML-KEM-768 (FIPS 203) establishes a shared key, from
+  RustCrypto's `ml-dsa` and `ml-kem`. An attestation carries the algorithm, the
+  SHA-256 digest, the public key and the 3309-byte signature in hex, so a verifier
+  needs only the file and the binary; `pqc.seal`/`pqc.open_sealed` turn a KEM
+  secret into an HMAC-SHA256 stream and refuse one flipped byte. The on-disk
+  secret is a 32-byte (signing) or 64-byte (KEM) seed, so a backup is one hex line
+  and Python keeps no crypto dependency. Test-vector checked, not independently
+  audited.
 
 - **Policy-as-code with enforced caps**
   `policy lint|test|explain` runs a bounded expression language over finding
-  fields: comparisons, `matches` with `*` globs, `and`/`or`/`not`, parentheses and
-  three predicates. Caps (200 rules, depth 16, 4 KB per expression) are hard
-  errors at load time, and `explain` shows how one rule evaluated.
+  fields (comparisons, `matches` with `*` globs, `and`/`or`/`not`, parentheses,
+  three predicates); caps of 200 rules, depth 16 and 4 KB are hard errors at load
+  time, and `explain` shows how one rule evaluated.
 
 - **One comment per pull request, with a computed verdict**
-  `pr-bot` turns a diff scan into a single comment, updated in place, with a
-  verdict of `block`, `review` or `mergeable` computed from reachability plus
-  severity, and names the one command that fixes the gate. `scripts/pr_fork.py`
-  opens the fork-side pull request the same way.
+  `pr-bot` turns a diff scan into one comment, updated in place, with a verdict of
+  `block`, `review` or `mergeable` from reachability plus severity, naming the one
+  command that fixes the gate; `scripts/pr_fork.py` opens the fork-side PR.
 
 ## Dynamic testing
 
-`live` runs the LIVE_ASSESSMENT_V1 phase machine with **26 subcommands** —
-`init`, `status`, `complete`, `skip`, `hypothesis`, `verify`, `report`, `tools`,
-`run-tool`, `history`, `rank`, `params`, `js`, `cors`, `graphql`, `spec`,
-`jsecrets`, `redirect`, `takeover`, `kb`, `index`, `search`, `add`, `list`,
-`topics` — under a `ScopePolicy`, a request budget and an audit log. Every
-networked probe takes `--confirm-owned` and stays on the target host unless told
-otherwise; the offline half touches the target not at all.
+`live` runs the LIVE_ASSESSMENT_V1 phase machine with **16 subcommands** — `init`,
+`status`, `complete`, `skip`, `hypothesis add|list`, `verify`, `report`, `tools`,
+`run-tool`, `history`, `rank`, `params`, `js`, `kb search|topics|index`, `oauth`,
+`ssti` — under a `ScopePolicy`, a request budget and an audit log. The protocol is
+data (`live/protocol.py`, `live/phases.py`): each phase carries required
+artifacts, a gate and a weight and cannot complete without its outputs on disk.
+Every networked probe takes `--confirm-owned` and stays on the target host.
 
-- **Assessment record and history**
-  `live history` reads the Wayback CDX index for URLs an assessment would
-  otherwise never see, with per-host caps so one noisy host cannot fill the map;
-  `live index`, `search`, `add`, `list`, `topics` and `kb` are the local record
-  of what was found, searched offline.
-- **URL ranking as a worklist**
-  `live rank` orders a discovered surface into the handful of URLs worth testing
-  first. The class table is data (`shengcun/data/url_classes.json`), not code.
-- **Bounded path and parameter discovery**
-  `live params` mines which query parameters change the response under a hard
-  `--max-requests` stop; `live discover` walks a bounded path wordlist
-  (`data/api_paths.txt`) on an already-authorised host; `data/param_names.txt` is
-  the parameter vocabulary both use.
-- **API descriptions and embedded specs**
-  `live spec` fetches an API's own description (OpenAPI/Swagger, versioned
-  fallbacks included) under the assessment's rules and plans targets from what it
-  claims.
-- **GraphQL from both ends**
-  `live graphql` asks an endpoint what it can do and who may do it, with
-  introspection handled as its own answer; `live gqlops` recovers the operations a
-  single-page app's own bundles already send.
-- **CORS, open redirect, takeover and certificate truth**
-  `live cors`, `live redirect`, `live takeover` and `live certs` answer one
-  question each and require proof: a CNAME is suspicion, the provider's own error
-  page is proof; `data/takeover_fingerprints.json` is that catalogue.
-- **Source maps and JavaScript secrets**
-  `live sourcemap` fetches a `.map` a production front end still serves and
-  writes the recovered sources; `live jsecrets` grades secrets a bundle ships to
-  the browser for what they are, since a bundle is public by definition.
-- **Platform-specific surface**
-  `live occ` finds a SAP Commerce OCC API and the base site it hides behind.
+- **Scope, budget and session, enforced outside any prompt**
+  `live/policy.py` enforces a JSON policy (`in_scope`, `out_of_scope`, prohibited
+  techniques, rate limit, request cap), so a poisoned page or a hallucinated
+  hostname cannot widen an assessment; `live/budget.py` is a hard
+  request/time/concurrency limit whose audit log redacts headers, so an exceeded
+  budget raises rather than warns. `live/session.py` puts a cookie jar and headers
+  in the environment (`SHENGCUN_COOKIE_JAR`, `SHENGCUN_HEADERS`) so every probe
+  runs in one authenticated context, and `live/ua.py` lets `SHENGCUN_LIVE_UA`
+  answer an estate that 403s a scanner UA.
+
+- **Assessment record, ranking, discovery and specs**
+  `live history` reads the Wayback CDX index (per-host capped); `live kb
+  search|topics|index` is the offline methodology index; `live rank` orders a
+  surface into the URLs worth testing first (`data/url_classes.json`). `params`
+  mines which query parameters change the response under a hard `--max-requests`
+  stop; `discover` walks a bounded wordlist (`data/api_paths.txt`) on an
+  authorised host; `apispec` plans from an API's own description, and
+  `live/spec.py` resolves that document's declared origin against the host that
+  actually answers.
+
+- **Request-class probes as modules**
+  `graphql` asks an endpoint what it can do and who may do it, introspection
+  included, while `live/gqlops.py` recovers the operations a single-page app's own
+  bundles send — the answer to a hardened endpoint that refuses introspection.
+  `live/cors.py`, `live/redirect.py`, `live/takeover.py`, `live/certs.py`,
+  `live/jsecrets.py` and `live/occ.py` answer one question each and require proof:
+  a CNAME is suspicion, the provider's own error page is proof
+  (`data/takeover_fingerprints.json`); a bundle is public by definition, so a
+  secret in it is graded for what it grants. `sourcemap` recovers the sources of a
+  `.map` a production front end still serves.
+
+- **OAuth and SSTI, where a reflection is never a finding**
+  `live oauth` tests a `redirect_uri` against the provider's own registration
+  endpoint and returns `inconclusive` when the authorize page only rendered a
+  login form, because a 200 is not acceptance. `live ssti` evaluates two payloads
+  for two different results, requires neither in the other's response, and reports
+  verbatim reflection as `reflected-not-evaluated`, never as SSTI.
+
 - **Endpoint and authorisation surface work**
   `endpoints` extracts hosts and `/api/...` paths from a page's JS bundles and
-  probes their auth gate, staying on the target host unless
-  `--include-cross-host` and sending no probe with `--no-probe`; `auth-diff`
-  returns `enforced`, `identical`, `different`, `redirected`, `inconclusive` or
-  `unreachable` per URL; `verbs` sends the read-only method set unless the verb
-  is named and `--write` is set.
+  probes their auth gate, staying on the target host unless `--include-cross-host`
+  and sending no probe with `--no-probe`; `auth-diff` returns `enforced`,
+  `identical`, `different`, `redirected`, `inconclusive` or `unreachable` per URL;
+  `verbs` sends the read-only method set unless the verb is named and `--write` is
+  set.
+
 - **Protocol and token checks**
   `jwt` audits a token offline (algorithm, header injections, claims, optional
-  weak-secret crack) and sends it nowhere; `ws` handshakes a socket with a
-  foreign Origin and listens, sending a frame only with `--send`; `oob
+  weak-secret crack) and sends it nowhere; `ws` handshakes a socket with a foreign
+  Origin and listens, sending a frame only with `--send`; `oob
   serve|payload|check` mints a token per parameter and reads back what called it,
   so a blind SSRF/XXE/RCE callback is proof rather than a suspicion.
+
 - **Unauthenticated surface work**
   `cache-poison --fingerprint` lists the unkeyed inputs worth testing and sends
   nothing unless `--url` and `--confirm-owned` are both given.
+
+- **Running a sample without trusting it**
+  `scanners/dynamic.py` runs a sample inside `shengcun_jail` (namespaces, seccomp,
+  Landlock, ptrace audit) and turns the audit trail into findings; a Windows PE on
+  Linux is reported `DYN-PE-UNSUPPORTED` as an honest INFO, not a clean verdict.
+  `scanners/systrap.py` is the middle tier: a seccomp `RET_TRAP` program stops the
+  thread at the syscall and hands it to a user-space handler that records the
+  decision.
+
 - **External posture, ports, forms and marker probes**
   `easm <url>` maps one authorised host as an outsider sees it (exposed paths,
-  CORS, TLS, headers, C2 seed match); `active-port <host> --authorized` probes
-  the high-value port set and grabs banners; `url-audit <url>` reads HTML forms
-  for cleartext actions, missing CSRF fields, password autocomplete and
-  unrestricted uploads. `scanners/url_pentest.py` is the library half:
-  `ScopeParser` (exact host, `*.wildcard`, CIDR), `FormExtractor`, `submit_form`
-  and per-field markers, with active mode requiring `authorized=True`, every
-  redirect re-checked against scope, and one pacer over every request.
+  CORS, TLS, headers, C2 seed match); `active-port <host> --authorized` probes the
+  high-value ports and grabs banners; `url-audit <url>` reads HTML forms for
+  cleartext actions, missing CSRF fields, password autocomplete and unrestricted
+  uploads. `scanners/url_pentest.py` is the library half: `ScopeParser` (exact
+  host, `*.wildcard`, CIDR), `FormExtractor`, `submit_form`, active mode gated on
+  `authorized=True`, every redirect re-checked against scope, one pacer.
 
 ## Fix
 
 - **AI remediation with a budget and an independent oracle**
   `ai-fix` drafts a patch through an OpenAI-compatible, Anthropic, Gemini or local
-  Ollama endpoint, caps spend per fix (default 5 USD) and per day (default 50 USD)
-  in a local SQLite ledger (`--budget`, `--daily-cap`), then judges the result
-  without trusting the model: the file must still parse, and the diff is
-  classified FIXED, PARTIAL, WORSE or NO_CHANGE. `fix --apply` handles the two
-  changes with one correct form (TLS verification, dependency pinning).
+  Ollama endpoint, caps spend per fix (5 USD) and per day (50 USD) in a local
+  SQLite ledger, then judges the result without trusting the model: the file must
+  still parse and the diff is classified FIXED, PARTIAL, WORSE or NO_CHANGE. `fix
+  --apply` handles the two changes with one correct form (TLS verification,
+  dependency pinning).
 
 - **Prompt-injection guard around every file sent to a model**
   Code under repair is wrapped in nonce-delimited blocks and any instruction
@@ -304,10 +318,9 @@ otherwise; the offline half touches the target not at all.
 
 - **Commit-condom pre-commit and pre-push checks, fail-closed**
   `gate` (`--staged`, `--fast`, `--pre-receive`) and `hook install --global`
-  reject a credential, a commit over the size limits (`GATE-001`, `GATE-002`) or
-  a basic AST finding locally, before a byte leaves the machine, and a rejected
-  push names the finding and the next command. `--fast` is the hook-speed subset
-  and finishes well under a second.
+  reject a credential, a commit over the size limits (`GATE-001`, `GATE-002`) or a
+  basic AST finding before a byte leaves the machine, and a rejected push names
+  the finding and the next command; `--fast` is the hook-speed subset.
 
 - **SARIF, SBOM, compliance mapping and an MCP server**
   `sarif` emits 2.1.0; `sbom` writes CycloneDX 1.5 and queries OSV per component;
@@ -318,45 +331,31 @@ otherwise; the offline half touches the target not at all.
 
 - **Reports and offline licence checks**
   `report --finding --evidence` renders a HackerOne or Bugcrowd submission, can
-  sign it with Ed25519, and `report --verify` checks a report's hash and
-  signature offline. `license verify` and `license mint` are the offline edition
-  check; the community default caps a scan at 100 files and says so on stderr.
+  sign it with Ed25519, and `report --verify` checks a report's hash and signature
+  offline. `license verify` and `license mint` are the offline edition check; the
+  community default caps a scan at 100 files and says so on stderr.
 
 - **Local dashboard, multi-client scanning, honest isolation tiers**
-  `serve` renders the recorded findings on the machine, binds to `127.0.0.1` by
-  default and makes no external request; `watch` records findings into SQLite as
-  files change; `scan-multi` treats each subdirectory as its own client with its
-  own config, webhook and report; `isolation check`, `jail check` and
-  `hwjail check` report which confinement this host can actually provide
-  (`shengcun_jail`, `shengcun_hwjail`, `shengcun_hwjail_mac`,
-  `shengcun_hwjail_win`).
+  `serve` renders recorded findings on `127.0.0.1` and makes no external request;
+  `watch` writes findings to SQLite as files change; `scan-multi` treats each
+  subdirectory as a client with its own config, webhook and report; `isolation
+  check`, `jail check` and `hwjail check` report the confinement this host can
+  provide, backed by `shengcun_jail`, `shengcun_hwjail`, `shengcun_hwjail_mac` and
+  `shengcun_hwjail_win`.
 
 - **Streaming redaction, rule-reference generation and the C2 seed**
-  `redacting-filter` rewrites credentials before they reach a file, a log or a
-  chat message, using the same pattern set as the scanner, so there is one
-  definition of "this is a credential" in the tool. `docs` generates the static
-  HTML rule reference from the scanner registries and `docs --check` fails when
-  the checked-in site is stale. `update-c2` refreshes the bundled C2 seed from
-  public feeds and leaves the previous list untouched when every feed is
-  unreachable.
+  `redacting-filter` rewrites credentials before they reach a file, log or chat,
+  from the scanner's own pattern set, so there is one definition of "this is a
+  credential". `docs` generates the static rule reference (`docs --check` fails on
+  a stale site); `update-c2` refreshes the bundled C2 seed and keeps the previous
+  list when no feed answers.
 
 ## Where it came from
 
-The tree behind this document merges 45 feature branches into one line. The
-dynamic-testing section above is what those branches add: `live/spec.py`,
-`live/graphql.py`, `live/gqlops.py`, `live/history.py`, `live/sourcemap.py`,
-`live/cors.py`, `live/redirect.py`, `live/params.py`, `live/rank.py`,
-`live/jsecrets.py`, `live/takeover.py`, `live/certs.py`, `live/occ.py`,
-`live/discover.py`, their data tables (`api_paths.txt`, `param_names.txt`,
-`takeover_fingerprints.json`, `url_classes.json`) and `scripts/pr_fork.py`. No
-rule id, suffix or secret pattern was added by them: the growth is in what the
-tool can ask a live target, and in the record that proves it asked within scope.
-
-The post-quantum work came after that merge and is not taken from another tool:
-`scanners/pqc.py` follows the taxonomy of `pqc-readiness-scanner`,
-`Bearer/pqc-rules` and `csnp/cryptoscan` (which algorithm, which NIST category,
-which replacement), while the deadlines it cites are NIST IR 8547 — deprecated
-after 2030, disallowed after 2035. The crate wraps RustCrypto's `ml-dsa` 0.1.2
-and `ml-kem` 0.3.4 rather than reimplementing either standard, and the only new
-code is the hex container, the seed-based key layout and the report attestation
-that carries a 3309-byte signature where an Ed25519 block used to hold 64 bytes.
+The tree is one merged feature line (94 local branches, most under `felicity/`).
+The dynamic-testing section is what those branches add — the `live/` phase
+machine, its probes, their data tables and `scripts/pr_fork.py` — not a new rule
+id or suffix. The post-quantum work came later: `pqc.py` follows the taxonomy
+of `pqc-readiness-scanner`, `Bearer/pqc-rules` and `csnp/cryptoscan`, cites NIST
+IR 8547 (deprecated after 2030, disallowed after 2035) and wraps RustCrypto rather
+than reimplementing either standard.
